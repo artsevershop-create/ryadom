@@ -744,7 +744,9 @@ function preset(n){overAuto=false;exitSeat(true);outside=n==="top"||n==="over";v
   goal={pos:clampPos(pos),look:look};
   [].forEach.call(document.querySelectorAll('#dock [data-p]'),function(b){b.classList.toggle('on',b.dataset.p===n)})}
 var drag=null,pts=new Map();
-cv.addEventListener('pointerdown',function(e){overAuto=false;cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});drag={b:e.button,moved:0,pinch:0};stopTour()});
+// подлёт прерван рукой: продолжаем вращение от того места, где камера сейчас, а не от старого вида
+function syncGoal(){if(!goal)return;var off=cur.pos.clone().sub(cur.look);tgt.copy(cur.look);sph.r=Math.max(3,off.length());sph.ph=Math.acos(Math.max(-1,Math.min(1,off.y/off.length())));sph.th=Math.atan2(off.z,off.x);goal=null}
+cv.addEventListener('pointerdown',function(e){overAuto=false;syncGoal();cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});drag={b:e.button,moved:0,pinch:0};stopTour()});
 cv.addEventListener('pointermove',function(e){var p=pts.get(e.pointerId);hover(e);if(!p||!drag)return;var dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;drag.moved+=Math.abs(dx)+Math.abs(dy);
   if(pts.size===2){var a=[];pts.forEach(function(v){a.push(v)});var d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(drag.pinch&&!seatView){sph.r=Math.max(3,Math.min(90,sph.r*drag.pinch/d));if(!outside&&drag.pinch>d&&sph.r*Math.cos(sph.ph)>WH+DOME+2)outside=true}drag.pinch=d;if(!seatView)pan(dx/2,dy/2);goal=null;return}
   if(seatView){seatView.yaw-=dx*.004;seatView.pitch=Math.max(-.9,Math.min(.7,seatView.pitch-dy*.004));return}
@@ -754,7 +756,7 @@ cv.addEventListener('dblclick',function(e){var h=performance.now()-lastPick.t<90
   if(w){var p=w.point,d=new T.Vector3(-p.x,0,-p.z).normalize();exitSeat(true);goal={pos:clampPos(p.clone().addScaledVector(d,8).setY(Math.max(3,p.y-1))),look:p.clone()}}});
 cv.addEventListener('contextmenu',function(e){e.preventDefault()});
 cv.addEventListener('wheel',function(e){e.preventDefault();zoom(1+e.deltaY*.001)},{passive:false});
-function zoom(k){overAuto=false;if(seatView){cam.fov=Math.max(30,Math.min(80,cam.fov*k));cam.updateProjectionMatrix();$('fovR').value=cam.fov;return}goal=null;sph.r=Math.max(3,Math.min(90,sph.r*k));if(k>1&&!outside&&sph.r*Math.cos(sph.ph)>WH+DOME+2)outside=true}
+function zoom(k){overAuto=false;if(seatView){cam.fov=Math.max(30,Math.min(80,cam.fov*k));cam.updateProjectionMatrix();$('fovR').value=cam.fov;return}syncGoal();sph.r=Math.max(3,Math.min(90,sph.r*k));if(k>1&&!outside&&sph.r*Math.cos(sph.ph)>WH+DOME+2)outside=true}
 function pan(dx,dy){var s=sph.r*.0015,fw=new T.Vector3(Math.cos(sph.th),0,Math.sin(sph.th)),rt=new T.Vector3(-fw.z,0,fw.x);tgt.addScaledVector(rt,dx*s).addScaledVector(fw,dy*s);var t=wallT(tgt.x,tgt.z);if(t>.85){tgt.x*=.85/t;tgt.z*=.85/t}}
 
 /* ---------- выбор мест ---------- */
