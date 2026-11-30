@@ -371,73 +371,37 @@ var dirX=far.p[0]-RC[0],dirZ=far.p[1]-RC[1],dl=Math.hypot(dirX,dirZ);dirX/=dl;di
 var bx=far.p[0]-dirX*1.2,bz=far.p[1]-dirZ*1.2;
 var tF=.9;
 
-// дамаст: розово-красная ткань с крупным тёмным медальоном
-var damaskBig=canvasTex(512,512,function(g,w,h){g.fillStyle='#b23a46';g.fillRect(0,0,w,h);
-  function motif(cx,cy,s){g.save();g.translate(cx,cy);g.scale(s,s);g.fillStyle='#3a0b14';
-    for(var m=-1;m<=1;m+=2){g.save();g.scale(m,1);g.beginPath();g.moveTo(0,-118);g.bezierCurveTo(28,-100,22,-70,48,-62);g.bezierCurveTo(86,-52,92,-14,70,6);g.bezierCurveTo(98,22,92,64,60,74);
-      g.bezierCurveTo(52,96,26,108,0,124);g.lineTo(0,96);g.bezierCurveTo(18,84,30,70,34,52);g.bezierCurveTo(10,58,8,30,24,22);g.bezierCurveTo(40,10,34,-20,16,-24);g.bezierCurveTo(30,-44,12,-70,0,-76);g.closePath();g.fill();
-      g.beginPath();g.ellipse(46,-20,12,20,.5,0,7);g.fill();g.beginPath();g.ellipse(50,40,10,16,-.4,0,7);g.fill();g.restore()}
-    g.beginPath();g.ellipse(0,0,14,40,0,0,7);g.fill();g.fillStyle='#b23a46';g.beginPath();g.ellipse(0,0,5,22,0,0,7);g.fill();g.restore()}
-  motif(128,128,.85);motif(384,128,.85);motif(0,384,.85);motif(256,384,.85);motif(512,384,.85);
-  for(var x=0;x<w;x+=2){var v=.05+.05*Math.sin(x*.07)+.03*Math.sin(x*.21);g.fillStyle='rgba(30,0,5,'+v+')';g.fillRect(x,0,2,h)}});
-damaskBig.wrapS=damaskBig.wrapT=T.RepeatWrapping;
-// задник: ткань стоит вплотную к дальнему краю помоста и продолжается до стены зала (по вершинам 5–8 контура сцены)
-function toWall(p,t){var k=t/wallT(p[0],p[1]);return[p[0]*k,p[1]*k]}
-function outward(p,d){var l=Math.hypot(p[0],p[1]);return[p[0]+p[0]/l*d,p[1]+p[1]/l*d]}
-var bk=[5,6,7,8].map(function(i){return outward(D.stage[i],.3)});
-function toRow6(p){var a=Math.atan2(p[1],p[0]),k=(rowR(6,a)-1.0)/Math.hypot(p[0],p[1]);return[p[0]*k,p[1]*k]}
-var path=[toRow6(D.stage[5])].concat(bk).concat([toRow6(D.stage[8])]);
-// стоит ли ткань задника между точкой и манежем (пересечение в плане)
-var BACKLINE=path;function crossBack(x,z){for(var i=1;i<BACKLINE.length;i++){var a=BACKLINE[i-1],b=BACKLINE[i],r=RC[0]-x,s=RC[1]-z,u=b[0]-a[0],v=b[1]-a[1],d=r*v-s*u;if(Math.abs(d)<1e-9)continue;var k=((a[0]-x)*v-(a[1]-z)*u)/d,m=((a[0]-x)*s-(a[1]-z)*r)/d;if(k>-.02&&k<1&&m>=-.02&&m<=1.02)return true}return false}
+// сцена по плану «v9 Ёлки 2026» и модели площадки (встреча 28.11): синие линии плана — экраны, оранжевые — чёрные ткани
+var SCREENS={"left":[[1.38,17.27],[-1.56,14.88],[-6.69,13.48]],"main":[[-4.97,17],[-8.72,16.18],[-11.4,15.33],[-13.9,14.15],[-16.27,12.8],[-18.21,11.44],[-20.16,9.73],[-21.67,8.06]],"right":[[-17.74,7.56],[-21.15,3.36],[-21.28,0.7],[-21.36,-1.65]]};
+var FABRIC=[[[2.28,22.6],[1.72,17.49],[1.38,17.27]],[[-1.08,17.72],[-4.97,17]],[[-21.67,8.06],[-24.13,5.39]],[[-21.36,-1.65],[-21.88,-10.81],[-24.69,-15.33]]];
+var DH=8.8,SCRH=7.3;   // высоты ткани и верха экрана над помостом — на глаз по модели площадки, размеров на плане нет
+// линия задника от стены до стены: по ней камера понимает, что смотрит из-за сцены
+var BACKLINE=FABRIC[0].concat(SCREENS.main,FABRIC[2].slice(1),SCREENS.right.slice(1),FABRIC[3].slice(1));
+function crossBack(x,z){for(var i=1;i<BACKLINE.length;i++){var a=BACKLINE[i-1],b=BACKLINE[i],r=RC[0]-x,s=RC[1]-z,u=b[0]-a[0],v=b[1]-a[1],d=r*v-s*u;if(Math.abs(d)<1e-9)continue;var k=((a[0]-x)*v-(a[1]-z)*u)/d,m=((a[0]-x)*s-(a[1]-z)*r)/d;if(k>-.02&&k<1&&m>=-.02&&m<=1.02)return true}return false}
 function nearBack(x,z){var m=1e9;for(var i=1;i<BACKLINE.length;i++){var a=BACKLINE[i-1],b=BACKLINE[i],u=b[0]-a[0],v=b[1]-a[1],k=Math.max(0,Math.min(1,((x-a[0])*u+(z-a[1])*v)/(u*u+v*v)));m=Math.min(m,Math.hypot(x-a[0]-u*k,z-a[1]-v*k))}return m}
-var DH=8.8,dPos=[],dUv=[],dIdx=[],arcLen=0,sub=[];
-for(var s=0;s<path.length-1;s++){var A=path[s],B=path[s+1],n=Math.max(3,Math.ceil(Math.hypot(B[0]-A[0],B[1]-A[1])/.5));for(var k=(s?1:0);k<=n;k++)sub.push([A[0]+(B[0]-A[0])*k/n,A[1]+(B[1]-A[1])*k/n])}
-sub.forEach(function(p,i){if(i)arcLen+=Math.hypot(p[0]-sub[i-1][0],p[1]-sub[i-1][1]);var l=Math.hypot(p[0],p[1]),f=.1*Math.sin(i*1.9)/l,hh=DH*(1-.07*Math.pow(Math.abs(Math.sin(i*.31)),2));
-  dPos.push(p[0]*(1+f),0,p[1]*(1+f),p[0]*(1+f),hh,p[1]*(1+f));dUv.push(arcLen/5.6,0,arcLen/5.6,hh/5.6);if(i){var j=i*2;dIdx.push(j-2,j-1,j,j-1,j+1,j)}});
-var dg=new T.BufferGeometry();dg.setAttribute('position',new T.Float32BufferAttribute(dPos,3));dg.setAttribute('uv',new T.Float32BufferAttribute(dUv,2));dg.setIndex(dIdx);dg.computeVertexNormals();
-var backdrop=new T.Mesh(dg,new T.MeshStandardMaterial({map:damaskBig,roughness:.9,side:T.DoubleSide}));scene.add(backdrop);
-var stA=Math.atan2((bk[1][1]+bk[2][1])/2,(bk[1][0]+bk[2][0])/2);
 function wallPt(a){return polar(a,WA*tF,WB*tF)}
-// портал выхода артистов — посередине дальнего края помоста: ферма-ворота с прожекторами, ламбрекен, красный занавес
-var pm=[(bk[1][0]+bk[2][0])/2,(bk[1][1]+bk[2][1])/2],ex=bk[2][0]-bk[1][0],ez=bk[2][1]-bk[1][1],el=Math.hypot(ex,ez),nx=-ez/el,nz=ex/el;
-if(nx*(RC[0]-pm[0])+nz*(RC[1]-pm[1])<0){nx=-nx;nz=-nz}
-var portal=new T.Group();portal.position.set(pm[0]+nx*.12,stH,pm[1]+nz*.12);portal.lookAt(pm[0]+nx,stH,pm[1]+nz);scene.add(portal);
-var postM=cmat('#d8b04a',{metalness:.85,roughness:.25}),silverM=cmat('#cfd2d8',{metalness:.8,roughness:.3}),velvetM=cmat('#7d1420',{roughness:.75,side:T.DoubleSide}),velvetD=cmat('#5a0c16',{roughness:.8,side:T.DoubleSide});
-var PW=5.6,PH=4.6;
-var cg=new T.PlaneGeometry(PW,PH,160,1),cp=cg.attributes.position;for(var i=0;i<cp.count;i++){var x=cp.getX(i);cp.setZ(i,.09*Math.sin(x*15)+.03*Math.sin(x*41))}cg.computeVertexNormals();
-var curtain=new T.Mesh(cg,velvetM);curtain.position.set(0,PH/2,.25);portal.add(curtain);
-var NSW=12;for(var i=0;i<NSW;i++){var sw=new T.Mesh(new T.CylinderGeometry(.24,.24,PW/NSW*1.05,14,1,true,Math.PI,Math.PI),velvetM);sw.rotation.z=Math.PI/2;sw.position.set(-PW/2+(i+.5)*PW/NSW,PH-.1,.45);portal.add(sw)}
-var val=new T.Mesh(new T.BoxGeometry(PW+.2,.35,.12),velvetD);val.position.set(0,PH+.2,.4);portal.add(val);
-[-1,1].forEach(function(s){var tail=new T.Mesh(new T.CylinderGeometry(.18,.28,1.4,12,1,true),velvetM);tail.position.set(s*(PW/2+.05),PH-.6,.45);portal.add(tail)});
-function trussBox(w,h,d){var g=new T.Group();[[-1,-1],[-1,1],[1,-1],[1,1]].forEach(function(c){var t=new T.Mesh(new T.CylinderGeometry(.025,.025,h,6),silverM);t.position.set(c[0]*w/2,0,c[1]*d/2);g.add(t)});
-  for(var y=-h/2;y<h/2;y+=.45){[[-1],[1]].forEach(function(c){var r=new T.Mesh(new T.CylinderGeometry(.012,.012,Math.hypot(.45,d),4),silverM);r.position.set(c[0]*w/2,y+.225,0);r.rotation.x=Math.atan2(d,.45);g.add(r)})}return g}
-var TW=PW+.8,TH=PH+1.6;[-1,1].forEach(function(s){var leg=trussBox(.3,TH,.3);leg.position.set(s*TW/2,TH/2,.6);portal.add(leg)});
-var trTop=trussBox(.3,TW,.3);trTop.rotation.z=Math.PI/2;trTop.position.set(0,TH,.6);portal.add(trTop);
-var spotM=cmat('#111214',{roughness:.5}),lensM=new T.MeshBasicMaterial({color:0xfff4d8});
-for(var i=0;i<7;i++){var x=-TW/2+.7+i*(TW-1.4)/6,sp=new T.Mesh(new T.CylinderGeometry(.13,.16,.36,12),spotM);sp.position.set(x,TH+.32,.6);portal.add(sp);var ln=new T.Mesh(new T.CircleGeometry(.11,12),lensM);ln.position.set(x,TH+.32,.79);portal.add(ln)}
-var caseM=cmat('#1a1b1e',{roughness:.6}),edgeC=cmat('#a9adb4',{metalness:.7,roughness:.35});
-[[-3.6,.9,.8],[-4.6,.6,.9],[3.8,.8,.9],[4.9,1.1,.7]].forEach(function(c){var b=new T.Mesh(new T.BoxGeometry(c[2]*1.3,c[1],c[2]),caseM);b.position.set(c[0],c[1]/2,1.4);portal.add(b);var e=new T.Mesh(new T.BoxGeometry(c[2]*1.32,.05,c[2]*1.02),edgeC);e.position.set(c[0],c[1],1.4);portal.add(e)});
-// подвесные колонки по краям портала
-var LARR=[];var arrM=cmat('#121214',{roughness:.55});
-function lineArray(x,z,y){var g=new T.Group();for(var k=0;k<7;k++){var box=new T.Mesh(new T.BoxGeometry(1.1,.3,.6),arrM);box.position.y=-k*.31;box.rotation.x=k*.035;g.add(box)}
-  var cab=new T.Mesh(new T.CylinderGeometry(.012,.012,WH+DOME*.6-y,4),silverM);cab.position.y=(WH+DOME*.6-y)/2;g.add(cab);g.position.set(x,y,z);g.lookAt(RC[0],y,RC[1]);scene.add(g);LARR.push(g)}
-[-1,1].forEach(function(s){lineArray(pm[0]+nx*1.0-nz*s*(PW/2+1.4),pm[1]+nz*1.0+nx*s*(PW/2+1.4),8.2)});
-var SCREENS={main:[[-5.02,17.05],[-7.68,16.69],[-10.48,15.98],[-13.28,14.82],[-15.52,13.51],[-17.2,12.19],[-19.16,10.57],[-20.56,9.4],[-21.68,8.16]],left:[[-1.52,14.85],[-6.7,13.48]],right:[[-18.18,7.89],[-21.62,3.71]]};
-var scrTex=canvasTex(1024,640,function(g,w,h){var gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#071a3a');gr.addColorStop(.5,'#123f7a');gr.addColorStop(1,'#0a2550');g.fillStyle=gr;g.fillRect(0,0,w,h);
-  for(var i=0;i<160;i++){var x=Math.random()*w,y=Math.random()*h,r=Math.random()*2.2+.4;g.fillStyle='rgba(255,255,255,'+(.35+Math.random()*.6)+')';g.beginPath();g.arc(x,y,r,0,7);g.fill()}
-  g.strokeStyle='rgba(200,230,255,.55)';g.lineWidth=2;[[110,90,40],[910,520,46],[520,60,22],[240,560,30],[820,110,26]].forEach(function(s){for(var k=0;k<6;k++){var a=k*Math.PI/3;g.beginPath();g.moveTo(s[0],s[1]);g.lineTo(s[0]+Math.cos(a)*s[2],s[1]+Math.sin(a)*s[2]);g.stroke()}});
-  g.fillStyle='#ffffff';g.textAlign='center';g.font='800 104px Unbounded,Onest,system-ui,sans-serif';g.fillText('Голос',w/2,h/2-90);g.fillText('Белого царства',w/2,h/2+30);
-  g.fillStyle='#f0b94a';g.font='600 44px Onest,system-ui,sans-serif';g.fillText('Новогодние Ёлки · Лахта Холл',w/2,h/2+130)});
+var stA=Math.atan2((D.stage[6][1]+D.stage[7][1])/2,(D.stage[6][0]+D.stage[7][0])/2);
+function lineLen(p){var t=0;for(var i=1;i<p.length;i++)t+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return t}
+// заставка экрана в пропорциях самого экрана; картинки площадки заменят её, когда пришлют
+function scrTexFor(len,hh){var W=Math.min(2048,Math.round(len*90)),H=Math.round(hh*90);return canvasTex(W,H,function(g,w,h){var gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#071a3a');gr.addColorStop(.5,'#123f7a');gr.addColorStop(1,'#0a2550');g.fillStyle=gr;g.fillRect(0,0,w,h);
+  for(var i=0;i<w*h/3500;i++){var x=Math.random()*w,y=Math.random()*h,r=Math.random()*2.2+.4;g.fillStyle='rgba(255,255,255,'+(.3+Math.random()*.6)+')';g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+  var fs=Math.min(h*.14,w*.085);g.fillStyle='#ffffff';g.textAlign='center';g.font='800 '+fs+'px Unbounded,Onest,system-ui,sans-serif';g.fillText('Голос Белого царства',w/2,h*.46,w*.92);
+  g.fillStyle='#f0b94a';g.font='600 '+fs*.42+'px Onest,system-ui,sans-serif';g.fillText('Новогодние Ёлки · Лахта Холл',w/2,h*.46+fs*.95,w*.92)})}
+var scrTex=scrTexFor(22,SCRH);
 var scrFrame=cmat('#141518',{roughness:.5,metalness:.3}),SCRMESH=[];
-['left','right'].forEach(function(k){var pts=SCREENS[k],tot=0,cum=0;for(var i=1;i<pts.length;i++)tot+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
-  for(var i=1;i<pts.length;i++){var A=pts[i-1],B=pts[i],L=Math.hypot(B[0]-A[0],B[1]-A[1]),mx=(A[0]+B[0])/2,mz=(A[1]+B[1])/2,y0=(insideStage(mx,mz)?stH:0)+.5,SH=3.4;
-    var ex=(B[0]-A[0])/L,ez=(B[1]-A[1])/L,qx=-ez,qz=ex;if(qx*(RC[0]-mx)+qz*(RC[1]-mz)<0){qx=-qx;qz=-qz}
-    var g=new T.Group();g.position.set(mx,y0,mz);g.lookAt(mx+qx,y0,mz+qz);scene.add(g);
-    var fr=new T.Mesh(new T.BoxGeometry(L+.1,SH+.12,.14),scrFrame);fr.position.set(0,SH/2,-.08);g.add(fr);
-    var tx=scrTex.clone();tx.needsUpdate=true;tx.repeat.set(L/tot,1);var xd=new T.Vector3(1,0,0).applyQuaternion(g.quaternion);tx.offset.set((xd.x*ex+xd.z*ez>0?cum:tot-cum-L)/tot,0);
-    var sc=new T.Mesh(new T.PlaneGeometry(L,SH),new T.MeshBasicMaterial({map:tx,toneMapped:false}));sc.position.set(0,SH/2,0);g.add(sc);
-    [-1,1].forEach(function(s){var leg=new T.Mesh(new T.BoxGeometry(.1,y0,.1),scrFrame);leg.position.set(s*(L/2-.2),-y0/2,-.08);g.add(leg)});
-    SCRMESH.push(g);cum+=L}});
+// отрезок A–B как плоскость лицом к манежу; из-за спины она прячется (updOcc), чтобы не закрывать обзор
+function scrPanel(A,B,y0){var L=Math.hypot(B[0]-A[0],B[1]-A[1]),mx=(A[0]+B[0])/2,mz=(A[1]+B[1])/2,ex=(B[0]-A[0])/L,ez=(B[1]-A[1])/L,qx=-ez,qz=ex;if(qx*(RC[0]-mx)+qz*(RC[1]-mz)<0){qx=-qx;qz=-qz}
+  var g=new T.Group();g.position.set(mx,y0,mz);g.lookAt(mx+qx,y0,mz+qz);scene.add(g);SCRMESH.push(g);var xd=new T.Vector3(1,0,0).applyQuaternion(g.quaternion);return{g:g,L:L,fwd:xd.x*ex+xd.z*ez>0}}
+['left','main','right'].forEach(function(k){var pts=SCREENS[k],tot=lineLen(pts),cum=0,base=k==='main'?scrTex:scrTexFor(tot,SCRH);
+  for(var i=1;i<pts.length;i++){var A=pts[i-1],B=pts[i],hh=SCRH,pn=scrPanel(A,B,stH),L=pn.L;   // все куски на одной высоте, иначе картинка ломается на стыках
+    var sk=new T.Mesh(new T.BoxGeometry(L+.06,stH,.12),scrFrame);sk.position.set(0,-stH/2,-.08);pn.g.add(sk);
+    var fr=new T.Mesh(new T.BoxGeometry(L+.06,hh+.1,.12),scrFrame);fr.position.set(0,hh/2,-.08);pn.g.add(fr);
+    var tx=base.clone();tx.needsUpdate=true;tx.repeat.set(L/tot,1);tx.offset.set((pn.fwd?cum:tot-cum-L)/tot,0);
+    var sc=new T.Mesh(new T.PlaneGeometry(L+.02,hh),new T.MeshBasicMaterial({map:tx,toneMapped:false}));sc.position.set(0,hh/2,0);pn.g.add(sc);cum+=L}});
+// чёрные ткани со складками
+var clothM=cmat('#0b0b0d',{roughness:.95,side:T.DoubleSide});
+FABRIC.forEach(function(pts){for(var i=1;i<pts.length;i++){var A=pts[i-1],B=pts[i],pn=scrPanel(A,B,0),n=Math.max(2,Math.ceil(pn.L/.18)),g=new T.PlaneGeometry(pn.L+.06,DH,n,1),p=g.attributes.position;
+  for(var v=0;v<p.count;v++)p.setZ(v,.07*Math.sin(p.getX(v)*13)+.025*Math.sin(p.getX(v)*37));g.computeVertexNormals();var m=new T.Mesh(g,clothM);m.position.set(0,DH/2,-.04);pn.g.add(m)}});
 var crownY=12.5;   // ёлка, люстра и занавеска убраны: мешали обзору
 var spot=new T.PointLight(0xfff1dd,.7,40,1.6);spot.position.set(RC[0],crownY-2,RC[1]);scene.add(spot);
 
@@ -519,6 +483,23 @@ tickTex.wrapS=T.RepeatWrapping;
   var rp=Math.round(len/28);for(var k=0;k<uv.length;k+=2)uv[k]*=rp/len;var g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
   var m=new T.Mesh(g,new T.MeshBasicMaterial({map:tickTex,toneMapped:false,side:TICKSIDE}));scene.add(m);window.TICKM=m})();
 
+/* ---------- ложи — отдельные помещения: боковые стенки и балка по передней кромке (встреча 28.11) ---------- */
+var LOGEW=[];(function(){var by={};P.forEach(function(q){if(q.sofa==null&&/^Ложа/.test(q.s))(by[q.s]=by[q.s]||[]).push(q)});
+  var TAU=2*Math.PI,list=Object.keys(by).map(function(k){var ref=Math.atan2(by[k][0].z,by[k][0].x),lo=0,hi=0,R=1e9;by[k].forEach(function(q){var d=Math.atan2(q.z,q.x)-ref;d=Math.atan2(Math.sin(d),Math.cos(d));lo=Math.min(lo,d);hi=Math.max(hi,d);R=Math.min(R,Math.hypot(q.x,q.z))});
+    var pad=.48/R;return{k:k,a:ref+lo-pad,b:ref+hi+pad,R:R}}).sort(function(x,y){return x.a-y.a});
+  var wallM=cmat('#6a6c72',{roughness:.85,side:T.DoubleSide}),beamM=cmat('#8b9098',{roughness:.6});
+  var y0=H5(8),y1=WIN1;
+  function ends(a,R){var r0=R-.7,w=polar(a,WA*.992,WB*.992),r1=Math.hypot(w[0],w[1]);return[[Math.cos(a)*r0,Math.sin(a)*r0],[Math.cos(a)*r1,Math.sin(a)*r1]]}
+  function box(p,q,y,h,t,m){var L=Math.hypot(q[0]-p[0],q[1]-p[1]),o=new T.Mesh(new T.BoxGeometry(t,h,L),m);o.position.set((p[0]+q[0])/2,y+h/2,(p[1]+q[1])/2);o.rotation.y=Math.atan2(q[0]-p[0],q[1]-p[1]);scene.add(o);return o}
+  var walls=[];list.forEach(function(L){walls.push({a:L.a,R:L.R},{a:L.b,R:L.R})});
+  // соседние ложи делят одну стенку
+  walls.sort(function(x,y){return x.a-y.a});var out=[];walls.forEach(function(w){var p=out[out.length-1];if(p&&(w.a-p.a)*w.R<.5){p.a=(p.a+w.a)/2;p.R=Math.min(p.R,w.R)}else out.push({a:w.a,R:w.R})});
+  // спереди стенка ниже глаз сидящего, к задней стене поднимается до потолка ложи — вид на сцену открыт
+  function side(e){var p=e[0],q=e[1],m=function(k){return[p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k]},prof=[[0,y0],[0,y0+LF],[.3,y0+LF],[.75,y1],[1,y1],[1,y0]];var sh=new T.Shape();prof.forEach(function(v,i){i?sh.lineTo(v[0],v[1]-y0):sh.moveTo(v[0],v[1]-y0)});var g=new T.ShapeGeometry(sh),at=g.attributes.position;for(var i=0;i<at.count;i++){var c=m(at.getX(i));at.setXYZ(i,c[0],y0+at.getY(i),c[1])}g.computeVertexNormals();var o=new T.Mesh(g,wallM);scene.add(o);
+    for(var i=1;i<prof.length-1;i++){var u=m(prof[i][0]),v=m(prof[i+1][0]),A=new T.Vector3(u[0],prof[i][1],u[1]),B=new T.Vector3(v[0],prof[i+1][1],v[1]);if(prof[i+1][1]===y0)continue;var r=new T.Mesh(new T.CylinderGeometry(.05,.05,A.distanceTo(B),6),beamM);r.position.copy(A).add(B).multiplyScalar(.5);r.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),B.clone().sub(A).normalize());scene.add(r)}return o}
+  var LF=1.45;out.forEach(function(w){var e=ends(w.a,w.R);LOGEW.push({p:e[0],q:e[1],y0:y0,y1:y1,mesh:side(e)})});
+  list.forEach(function(L){var n=Math.max(2,Math.ceil((L.b-L.a)*L.R/1.2));for(var k=0;k<n;k++){var u=L.a+(L.b-L.a)*k/n,v=L.a+(L.b-L.a)*(k+1)/n,p=[Math.cos(u)*(L.R-.68),Math.sin(u)*(L.R-.68)],q=[Math.cos(v)*(L.R-.68),Math.sin(v)*(L.R-.68)];box(p,q,y1-.14,.14,.14,beamM)}})})();
+
 /* ---------- номера лож, таблички секторов, динамики, лестницы (по видео) ---------- */
 function txtTex(s,fs,col,bg){return canvasTex(256,128,function(g,w,h){if(bg){g.fillStyle=bg;g.fillRect(0,0,w,h)}else g.clearRect(0,0,w,h);g.fillStyle=col;g.font='700 '+fs+'px Onest,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(s,w/2,h/2+4)})}
 function onWall(a,y,w,h,tex,k){var p=polar(a,WA*(k||.982),WB*(k||.982)),m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex,transparent:true}));m.position.set(p[0],y,p[1]);m.lookAt(0,y,0);scene.add(m);return m}
@@ -531,7 +512,7 @@ for(var i=0;i<24;i++){var a=i/24*Math.PI*2,p=polar(a,WA*.975,WB*.975);dm.positio
 /* ---------- цельная чаша: террасы рядов, барьер, лестницы; за сценой верхние ряды по плану v6 (не продаются) ---------- */
 (function(){
   function lin(h,o){o=o||{};o.color=new T.Color(h).convertSRGBToLinear();return new T.MeshStandardMaterial(o)}
-  var treadB=lin('#43454b',{roughness:.9,side:T.DoubleSide}),capB=lin('#303236',{roughness:.9,side:T.DoubleSide}),parB=lin('#4c4e53',{roughness:.8,side:T.DoubleSide}),woodB=new T.MeshStandardMaterial({map:lightWood,color:0xcfc6b8,roughness:.65,side:T.DoubleSide}),stairB=lin('#1b1c1f',{roughness:.8}),noseB=lin('#e0902a',{roughness:.6});
+  var treadB=lin('#43454b',{roughness:.9,side:T.DoubleSide}),capB=lin('#303236',{roughness:.9,side:T.DoubleSide}),parB=lin('#4c4e53',{roughness:.8,side:T.DoubleSide}),woodB=new T.MeshStandardMaterial({map:lightWood,color:0xcfc6b8,roughness:.65,side:T.DoubleSide}),stairTop=lin('#74777c',{roughness:.9}),stairB=lin('#3d4145',{roughness:.8}),noseB=lin('#c4c8cd',{metalness:.5,roughness:.45}),upM=lin('#7b7e84',{roughness:.9}),barM=lin('#33373d',{metalness:.55,roughness:.5}),clothB=lin('#0c0c0e',{roughness:.97,side:T.DoubleSide});
   var N=1080,DG=Math.PI/180,A0=-156*DG,A1=56.5*DG;
   function pos(a,R,y){return[Math.cos(a)*R,y,Math.sin(a)*R]}
   function Geo(){this.p=[];this.u=[]}
@@ -551,8 +532,15 @@ for(var i=0;i<24;i++){var a=i/24*Math.PI*2,p=polar(a,WA*.975,WB*.975);dm.positio
       var yb=k&&inc[k-1][i]?LY[k-1].h:(l.walk?2.6:0);if(yb<l.h-.001){var u0=a*l.a(a)/3,u1=b*l.a(a)/3;ri.q(pos(a,l.a(a),yb),pos(b,l.a(b),yb),pos(b,l.a(b),l.h),pos(a,l.a(a),l.h),[[u0,yb/1.2],[u1,yb/1.2],[u1,l.h/1.2],[u0,l.h/1.2]])}}});
   // под галереей между рядами 5 и 6: боковые стены и задняя стена прохода в партер
   [1,-1].forEach(function(sg){var o=PASS[sg],e=[sg*o.lo[5],sg*o.hi[5]];e.forEach(function(x){cp.q(pos(x,rowR(5,x)+.3,0),pos(x,rowIn(6,x),0),pos(x,rowIn(6,x),H5(5)),pos(x,rowR(5,x)+.3,H5(5)),Z)});var n=10;for(var i=0;i<n;i++){var a=e[0]+(e[1]-e[0])*i/n,b=e[0]+(e[1]-e[0])*(i+1)/n;cp.q(pos(a,rowIn(6,a)-.08,0),pos(b,rowIn(6,b)-.08,0),pos(b,rowIn(6,b)-.08,H5(5)),pos(a,rowIn(6,a)-.08,H5(5)),Z);cp.q(pos(a,rowR(5,a)+.38,H5(5)-.22),pos(b,rowR(5,b)+.38,H5(5)-.22),pos(b,rowIn(6,b),H5(5)-.22),pos(a,rowIn(6,a),H5(5)-.22),Z)}
-    // поручни по краям платформ у прохода
-    e.forEach(function(x,k){for(var r=1;r<5;r++){var A=sg*(k?o.hi[r]:o.lo[r])+(k?1:-1)*sg*.004,B=sg*(k?o.hi[r+1]:o.lo[r+1])+(k?1:-1)*sg*.004,u=new T.Vector3(Math.cos(A)*rowR(r,A),H5(r)+.95,Math.sin(A)*rowR(r,A)),v=new T.Vector3(Math.cos(B)*rowR(r+1,B),H5(r+1)+.95,Math.sin(B)*rowR(r+1,B));RAILS.push([u,v,.022],[u.clone().setY(u.y-.95),u,.02]);if(r===4)RAILS.push([v.clone().setY(v.y-.95),v,.02])}})});
+    // решётчатые ограждения уступами по краям прохода
+    function V(an,R,y){return new T.Vector3(Math.cos(an)*R,y,Math.sin(an)*R)}
+    e.forEach(function(x,k){for(var r=1;r<=5;r++){var an=sg*(k?o.hi[r]:o.lo[r])+(k?1:-1)*sg*.004,R0=rowIn(r,an)+.06,R1=(r<5?rowIn(r+1,an):rowR(5,an)+.36)-.02,h=H5(r),top=h+.95;
+      RAILS.push([V(an,R0,top),V(an,R1,top),.024],[V(an,R0,h+.16),V(an,R1,h+.16),.016]);var n=Math.max(3,Math.round((R1-R0)/.13));
+      for(var j=0;j<=n;j++){var R=R0+(R1-R0)*j/n;RAILS.push([V(an,R,j%n?h+.16:h),V(an,R,top),j%n?.01:.022])}}});
+    // чёрная ткань закрывает борт соседней трибуны (101 и 203) со стороны прохода
+    for(var r=1;r<=5;r++){var ah=sg*o.hi[r]-sg*.07/rowR(r,sg*o.hi[r]),c0=V(ah,rowIn(r,ah),0),c1=V(ah,r<5?rowIn(r+1,ah):rowR(5,ah)+.36,0),len=c0.distanceTo(c1),cg=new T.PlaneGeometry(len+.04,H5(r)+.04,18,1),cp2=cg.attributes.position;
+      for(var v=0;v<cp2.count;v++)cp2.setZ(v,.035*Math.sin(cp2.getX(v)*24+r)+.015*Math.sin(cp2.getX(v)*57));cg.computeVertexNormals();
+      var cl=new T.Mesh(cg,clothB);cl.position.set((c0.x+c1.x)/2,(H5(r)+.04)/2,(c0.z+c1.z)/2);cl.rotation.y=Math.atan2(-(c1.z-c0.z),c1.x-c0.x);scene.add(cl)}});
   // наружная стенка чаши
   for(var i=0;i<N;i+=4){var a=i/N*2*Math.PI,b=(i+4)/N*2*Math.PI,wa=polar(a,WA*.997,WB*.997),wb=polar(b,WA*.997,WB*.997);cp.q([wa[0],0,wa[1]],[wb[0],0,wb[1]],[wb[0],H5(8),wb[1]],[wa[0],H5(8),wa[1]],Z)}
   [1,-1].forEach(function(sg){var o=PASS[sg];LY.forEach(function(l){if(!l.low||l.walk)return;var r=l.r,lo0=sg*o.lo[r],lo1=sg*o.lo[r+1],hi0=sg*o.hi[r],hi1=sg*o.hi[r+1],h=l.h;
@@ -560,23 +548,21 @@ for(var i=0;i<24;i++){var a=i/24*Math.PI*2,p=polar(a,WA*.975,WB*.975);dm.positio
     tr.q(pos(hi0,l.a(hi0),h),pos(hi1,l.a(hi1),h),pos(hi1,l.b(hi1),h),pos(hi1,l.b(hi1),h),Z);cp.q(pos(hi0,l.a(hi0),0),pos(hi1,l.b(hi1),0),pos(hi1,l.b(hi1),h),pos(hi0,l.a(hi0),h),Z);
     var yb=r===1?0:H5(r-1);ri.q(pos(hi0,l.a(hi0),yb),pos(hi1,l.a(hi1),yb),pos(hi1,l.a(hi1),h),pos(hi0,l.a(hi0),h),[[0,0],[.1,0],[.1,.35],[0,.35]])})});
   // лестницы в проходах
-  var ups=DOORS.filter(function(d){return d.k==='u'}),AIS=ups.map(function(d){return{low:1,w:d.sh?.8:1.25,ang:function(r){return Math.atan2(d.ais[r][1],d.ais[r][0])},exit:Math.atan2(d.z,d.x)}});
+  var ups=DOORS.filter(function(d){return d.k==='u'}),AIS=ups.map(function(d){return{low:1,w:d.sh?.96:1.25,ang:function(r){return Math.atan2(d.ais[r][1],d.ais[r][0])},exit:Math.atan2(d.z,d.x)}});
   [122,150].forEach(function(g){AIS.push({low:0,w:1.25,ang:function(){return g*DG}})});
   // барьер над 8-м рядом с разрывами у выходов
   for(var i=0;i<N;i++){var a=i/N*2*Math.PI,b=(i+1)/N*2*Math.PI,m=(a+b)/2,Ra=rowR(8,a)+.55,Rb=rowR(8,b)+.55;if(AIS.some(function(s){return Math.abs(norm(m-s.ang(8)))*Ra<.95}))continue;var y0=H5(8),y1=y0+.95;
     pa.q(pos(a,Ra,y0),pos(b,Rb,y0),pos(b,Rb,y1),pos(a,Ra,y1),Z);pa.q(pos(a,Ra+.14,y0),pos(b,Rb+.14,y0),pos(b,Rb+.14,y1),pos(a,Ra+.14,y1),Z);pa.q(pos(a,Ra,y1),pos(b,Rb,y1),pos(b,Rb+.14,y1),pos(a,Ra+.14,y1),Z)}
   tr.mesh(treadB);ri.mesh(woodB);cp.mesh(capB);pa.mesh(parB);
   function dirAt(a,r){var p=pos(a-.01,rowR(r,a-.01),0),q=pos(a+.01,rowR(r,a+.01),0),tx=q[0]-p[0],tz=q[2]-p[2],l=Math.hypot(tx,tz),nx=tz/l,nz=-tx/l;if(nx*Math.cos(a)+nz*Math.sin(a)>0){nx=-nx;nz=-nz}return[nx,nz]}   // внутрь зала
-  var bxG=new T.BoxGeometry(1,1,1),stepsA=[],nos=[];
-  function step(a,r,off,w,y0,h,dep){var n=dirAt(a,r),R=rowIn(r,a),x=Math.cos(a)*R+n[0]*(off+dep/2),z=Math.sin(a)*R+n[1]*(off+dep/2);stepsA.push([x,y0+h/2,z,Math.atan2(n[0],n[1]),w,h,dep]);nos.push([x+n[0]*(dep/2-.02),y0+h+.006,z+n[1]*(dep/2-.02),Math.atan2(n[0],n[1]),w,.012,.045])}
-  RAILS.forEach(function(q){var c=new T.Mesh(new T.CylinderGeometry(q[2],q[2],q[0].distanceTo(q[1]),6),railM);c.position.copy(q[0]).add(q[1]).multiplyScalar(.5);c.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),q[1].clone().sub(q[0]).normalize());scene.add(c)});
-  AIS.forEach(function(s){for(var r=2;r<=8;r++){if(!s.low&&r<=6)continue;var a=s.ang(r),d=H5(r)-H5(r-1);if(r===6){for(var k=1;k<=3;k++)step(s.ang(6),6,(k-1)*.3,1.25,H5(5),d*(1-k/4),.3)}else step(a,r,0,r>6?1.25:s.w,H5(r-1),d/2,.24)}
-    if(s.low){var a1=s.ang(1);for(var k=1;k<=4;k++)step(a1,1,(k-1)*.3,s.w,0,1.2*(1-k/5),.3);
-      var n=dirAt(a1,1),R=rowIn(1,a1),tx=-n[1],tz=n[0];[-1,1].forEach(function(q){var sx=tx*q*(s.w/2+.04),sz=tz*q*(s.w/2+.04),p0=new T.Vector3(Math.cos(a1)*R+sx,1.2,Math.sin(a1)*R+sz),p1=new T.Vector3(p0.x+n[0]*1.2,0,p0.z+n[1]*1.2);
-        function bar(u,v,rad){var c=new T.Mesh(new T.CylinderGeometry(rad,rad,u.distanceTo(v),6),railM);c.position.copy(u).add(v).multiplyScalar(.5);c.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.clone().sub(u).normalize());scene.add(c)}
-        var h=new T.Vector3(0,.95,0);bar(p0,p0.clone().add(h),.022);bar(p1,p1.clone().add(h),.022);bar(p0.clone().add(h),p1.clone().add(h),.025);bar(p0.clone().add(new T.Vector3(0,.5,0)),p1.clone().add(new T.Vector3(0,.5,0)),.016)})}});
+  var bxG=new T.BoxGeometry(1,1,1),stepsA=[],stepsUp=[],nos=[];
+  function step(a,r,off,w,y0,h,dep){var n=dirAt(a,r),R=rowIn(r,a),x=Math.cos(a)*R+n[0]*(off+dep/2),z=Math.sin(a)*R+n[1]*(off+dep/2);(r>=6?stepsUp:stepsA).push([x,y0+h/2,z,Math.atan2(n[0],n[1]),w,h,dep]);nos.push([x+n[0]*(dep/2-.02),y0+h+.006,z+n[1]*(dep/2-.02),Math.atan2(n[0],n[1]),w,.012,.045])}
+  (function(){var im=new T.InstancedMesh(new T.CylinderGeometry(1,1,1,6),barM,RAILS.length),o=new T.Object3D(),up=new T.Vector3(0,1,0);RAILS.forEach(function(q,i){o.position.copy(q[0]).add(q[1]).multiplyScalar(.5);o.quaternion.setFromUnitVectors(up,q[1].clone().sub(q[0]).normalize());o.scale.set(q[2],q[0].distanceTo(q[1]),q[2]);o.updateMatrix();im.setMatrixAt(i,o.matrix)});scene.add(im)})();
+  AIS.forEach(function(s){for(var r=2;r<=8;r++){if(!s.low&&r<=6)continue;var a=s.ang(r),d=H5(r)-H5(r-1);if(r===6){for(var k=1;k<=3;k++)step(s.ang(6),6,(k-1)*.3,1.25,H5(5),d*(1-k/4),.3)}else step(a,r,0,r>6?1.25:s.w,H5(r-1),d/2,.34)}
+    });   // нижних ступеней с пола до первого ряда нет — так просила площадка 28.11
+  AIS.forEach(function(q){for(var r=7;r<=8;r++){var an=q.ang(r),dh=H5(r)-H5(r-1),nd=dirAt(an,r),R=rowIn(r,an);stepsUp.push([Math.cos(an)*R+nd[0]*.012,H5(r-1)+dh*.75,Math.sin(an)*R+nd[1]*.012,Math.atan2(nd[0],nd[1]),1.25,dh/2,.03])}});
   function inst(list,mat){var im=new T.InstancedMesh(bxG,mat,list.length);list.forEach(function(s,i){dm.position.set(s[0],s[1],s[2]);dm.rotation.set(0,s[3],0);dm.scale.set(s[4],s[5],s[6]);dm.updateMatrix();im.setMatrixAt(i,dm.matrix)});dm.scale.set(1,1,1);scene.add(im)}
-  inst(stepsA,stairB);inst(nos,noseB);
+  inst(stepsA,[stairB,stairB,stairTop,stairB,stairB,stairB]);inst(stepsUp,upM);inst(nos,noseB);
   // верхние ряды 6–8 за сценой: по плану есть, на Яндексе не продаются
   var US=[];for(var r=6;r<=8;r++){var a=60.5*DG;while(a<207.5*DG){var R=rowR(r,a);if(!AIS.some(function(s){return Math.abs(norm(a-s.ang(r)))*R<.9})){var n=dirAt(a,r);US.push([Math.cos(a)*R,H5(r),Math.sin(a)*R,Math.atan2(n[0],n[1])])}a+=.535/R}}
   [[.55,0],[1.25,0]].forEach(function(o){var a=65*DG;while(a<204*DG){var R=rowR(8,a)+1.6+o[0],w=polar(a,WA*.985,WB*.985);if(Math.hypot(w[0],w[1])-R>.35){var k=((a-64*DG)*(rowR(8,a)+1.5)/4.4)%1;if(k>.14&&k<.86){var n=dirAt(a,8);US.push([Math.cos(a)*R,H5(8)+.4,Math.sin(a)*R,Math.atan2(n[0],n[1])])}}a+=.56/R}});
@@ -646,7 +632,7 @@ function shortName(s){return s.replace('Трибуна ','').replace('Ложа '
 function drawMap(svg,full){var o='',vb=[BX[0],BZ[0],BX[1]-BX[0],BZ[1]-BZ[0]];svg.setAttribute('viewBox',vb.join(' '));
   o+='<ellipse cx="0" cy="0" rx="'+WA+'" ry="'+WB+'" fill="#15131c" stroke="#3a3646" stroke-width=".25"/><g>';
   o+='<polygon class="st" points="'+D.stage.map(function(p){return p.join(',')}).join(' ')+'"/><circle cx="'+RC[0]+'" cy="'+RC[1]+'" r="'+RC[2]+'" fill="#4a4d54" stroke="#8b9099" stroke-width=".2"/>';
-  ['left','right'].forEach(function(k){var pts=SCREENS[k],m=[(pts[0][0]+pts[1][0])/2,(pts[0][1]+pts[1][1])/2];o+='<polyline points="'+pts.map(function(p){return p.join(',')}).join(' ')+'" fill="none" stroke="#4ea1ff" stroke-width="'+(full?.45:.6)+'" stroke-linecap="round"/>';
+  ['left','main','right'].forEach(function(k){var pts=SCREENS[k],m=[(pts[0][0]+pts[1][0])/2,(pts[0][1]+pts[1][1])/2];o+='<polyline points="'+pts.map(function(p){return p.join(',')}).join(' ')+'" fill="none" stroke="#4ea1ff" stroke-width="'+(full?.45:.6)+'" stroke-linecap="round"/>';
     var ml=Math.hypot(m[0]-RC[0],m[1]-RC[1]),lx=m[0]+(m[0]-RC[0])/ml*1.5,lz=m[1]+(m[1]-RC[1])/ml*1.5;o+='<text x="'+lx.toFixed(2)+'" y="'+lz.toFixed(2)+'" font-size="'+(full?1.1:1.4)+'" fill="#7db8ff" text-anchor="middle" font-weight="700">Экран</text>'});
   o+='<text x="'+(far.p[0]*.6+RC[0]*.4)+'" y="'+(far.p[1]*.6+RC[1]*.4)+'" font-size="1.6" fill="#d5d8de" text-anchor="middle">Сцена</text>';
   SHAPES.forEach(function(sh){var sc=SECS[sh.s],free=sc.idx.filter(isFree).length,op=full?.18:(.25+.65*free/sc.n);var col=sc.idx.some(function(i){return P[i].u})?'#3a3744':priceCol[sc.min];
@@ -682,7 +668,7 @@ function drawPhone(){var svg=$('fullSvg'),w=$('mapWrap'),vb=phoneBox(),s=stagePt
     Object.keys(rows).forEach(function(k){var a=rows[k].sort(function(a,b){return P[a].p-P[b].p}),A=P[a[0]],B=P[a[a.length>1?1:0]],dx=A.x-B.x,dz=A.z-B.z,l=Math.hypot(dx,dz)||1,r=A.r;if(a.length<2){dx=-1;dz=0;l=1}
       if(!/Ложа|Диваны/.test(A.s)){o+='<text x="'+(A.x+dx/l*.62).toFixed(2)+'" y="'+(A.z+dz/l*.62).toFixed(2)+'" font-size=".22" fill="#f0b94a" font-weight="800" text-anchor="middle" dominant-baseline="central">ряд '+r+'</text>';
         a.forEach(function(i,n){if(n%6!==3)return;var q=P[i];o+='<text x="'+(q.x+Math.sin(q.f)*.42).toFixed(2)+'" y="'+(q.z+Math.cos(q.f)*.42).toFixed(2)+'" font-size=".19" fill="#f0b94a" font-weight="800" text-anchor="middle" dominant-baseline="central">р.'+r+'</text>'})}})}
-  ['left','right'].forEach(function(k){var a=SCREENS[k],m=[(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2];o+='<polyline points="'+a.map(function(p){return p.join(',')}).join(' ')+'" fill="none" stroke="#4ea1ff" stroke-width=".3" stroke-linecap="round" pointer-events="none"/><text x="'+m[0]+'" y="'+(m[1]+.8)+'" font-size="'+(mFit?1.4:.5)+'" font-weight="700" fill="#7db8ff" text-anchor="middle" dominant-baseline="central">Экран</text>'});
+  ['left','main','right'].forEach(function(k){var a=SCREENS[k],m=[(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2];o+='<polyline points="'+a.map(function(p){return p.join(',')}).join(' ')+'" fill="none" stroke="#4ea1ff" stroke-width=".3" stroke-linecap="round" pointer-events="none"/><text x="'+m[0]+'" y="'+(m[1]+.8)+'" font-size="'+(mFit?1.4:.5)+'" font-weight="700" fill="#7db8ff" text-anchor="middle" dominant-baseline="central">Экран</text>'});
   if(route2d.length)o+='<polyline points="'+route2d.map(function(p){return p[0].toFixed(2)+','+p[1].toFixed(2)}).join(' ')+'" fill="none" stroke="#8dff7a" stroke-width=".12" stroke-linejoin="round" pointer-events="none"/>';
   P.forEach(function(q,i){var on=sel.indexOf(i)>=0,free=isFree(i);o+='<circle class="seat" data-i="'+i+'" cx="'+q.x.toFixed(2)+'" cy="'+q.z.toFixed(2)+'" r="'+(mFit&&on?.6:.23)+'" fill="'+colorOf(i)+'"'+(dimmed(i)&&!on?' fill-opacity=".25"':'')+''+(on?' stroke="#3ddc84" stroke-width="'+(mFit?.3:.09)+'"':'')+'/>';
     if(!mFit)o+='<text x="'+q.x.toFixed(2)+'" y="'+q.z.toFixed(2)+'" font-size=".21" font-weight="800" fill="'+(on?'#04210f':free?'#fff':'#8d8a99')+'"'+(on||!free?'':' stroke="#000" stroke-width=".045" paint-order="stroke"')+' text-anchor="middle" dominant-baseline="central">'+q.p+'</text>'});
@@ -728,7 +714,7 @@ function preset(n){overAuto=false;exitSeat(true);outside=n==="top"||n==="over";v
   else if(n==='top'){tgt.set(3,0,0);sph.r=62;sph.th=Math.PI/2;sph.ph=.01;pos=camFromSph();look=tgt.clone()}
   else if(n==='parter'){var c=secCenter('Партер C',9);pos=new T.Vector3(c.x,1.7,c.z)}
   else if(n==='tribune'){var c=secCenter('Трибуна 202',8);pos=new T.Vector3(c.x,c.y+1.9,c.z)}
-  else if(n==='lodge'){var c=secCenter('Ложа 18');pos=new T.Vector3(c.x,c.y+1.8,c.z)}
+  else if(n==='lodge'){var c=secCenter('Ложа 18');pos=new T.Vector3(c.x,c.y+1.2,c.z)}
   else if(n==='stage'){pos=new T.Vector3(bx-dirX*2.5,stH+1.9,bz-dirZ*2.5);look=new T.Vector3(0,2.5,0)}
   else if(n==='posters'||n==='ads'){var arr=n==='posters'?POSTERS:ADS,m=arr[board%arr.length];board++;flyTo(m);return}
   goal={pos:clampPos(pos),look:look};
@@ -938,9 +924,9 @@ try{if(!mobile&&!localStorage.getItem('lakhtaHint'))showHint()}catch(e){if(!mobi
 var clock=new T.Clock(),tt=0;
 // что мешает обзору с этой точки — прячем
 function updOcc(){
-  var behind=crossBack(cur.pos.x,cur.pos.z)||nx*(cur.pos.x-pm[0])+nz*(cur.pos.z-pm[1])<-.3||(nearBack(cur.pos.x,cur.pos.z)<4.5&&(cur.look.x-cur.pos.x)*(RC[0]-cur.pos.x)+(cur.look.z-cur.pos.z)*(RC[1]-cur.pos.z)>0);backdrop.visible=portal.visible=!behind;LARR.forEach(function(g){g.visible=!behind&&Math.hypot(cur.pos.x-g.position.x,cur.pos.z-g.position.z)>7});
+  var behind=crossBack(cur.pos.x,cur.pos.z)||(nearBack(cur.pos.x,cur.pos.z)<4.5&&(cur.look.x-cur.pos.x)*(RC[0]-cur.pos.x)+(cur.look.z-cur.pos.z)*(RC[1]-cur.pos.z)>0);
   DOORS.forEach(function(d){if(d.k==='u'&&d.g)d.g.visible=!(outside&&d.dx*(cur.pos.x-d.x)+d.dz*(cur.pos.z-d.z)>0);if(d.k!=='t'||!d.g)return;var dc=Math.hypot(cur.pos.x-(d.x+d.bx)/2,cur.pos.z-(d.z+d.bz)/2),out=wallT(cur.pos.x,cur.pos.z)>wallT(d.x,d.z);d.g.visible=seatView?true:!(out&&dc<9)});
-  SCRMESH.forEach(function(g){g.getWorldDirection(occV);g.visible=occV.x*(cur.pos.x-g.position.x)+occV.z*(cur.pos.z-g.position.z)>0});}
+  SCRMESH.forEach(function(g){g.getWorldDirection(occV);g.visible=!behind&&occV.x*(cur.pos.x-g.position.x)+occV.z*(cur.pos.z-g.position.z)>0});}
 var occV=new T.Vector3();
 function loop(){requestAnimationFrame(loop);var dt=Math.min(clock.getDelta(),.05);fxStep(paused?0:dt);if(!paused){tt+=dt;tickTex.offset.x=(tt*.035)%1}
   doorGlow.forEach(function(m){if(m.material.transparent)m.material.opacity=.4+.25*Math.sin(tt*3)});
