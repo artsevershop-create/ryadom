@@ -444,6 +444,8 @@ var YF=H5(8)+.05;
 DOORS.forEach(function(d){if(d.k==='t'){var sg=d.ang<0?-1:1,o=PASS[sg],m1=sg*(o.lo[1]+o.hi[1])/2,m5=sg*(o.lo[5]+o.hi[5])/2,R1=rowIn(1,m1)-.4,R5=rowIn(6,m5)-.35;d.a=m1;d.x=Math.cos(m1)*R1;d.z=Math.sin(m1)*R1;d.bx=d.wx=Math.cos(m5)*R5;d.bz=d.wz=Math.sin(m5)*R5;d.m5=m5;d.sg=sg;d.y=0;return}
   d.ais=[null];for(var r=1;r<=8;r++){if(d.sh&&r<=5){var sa=(d.n===3?-1:1)*PASS[d.n===3?-1:1].st[r];d.ais.push([Math.cos(sa)*rowR(r,sa),Math.sin(sa)*rowR(r,sa)])}else d.ais.push(aisleAt(d,r))}var e=d.ais[8],u=d.ais[6],dx=e[0]-u[0],dz=e[1]-u[1],l=Math.hypot(dx,dz);dx/=l;dz/=l;var k=0;while(wallT(e[0]+dx*k,e[1]+dz*k)<.975&&k<20)k+=.05;
   d.x=d.wx=d.bx=e[0]+dx*k;d.z=d.wz=d.bz=e[1]+dz*k;d.dx=dx;d.dz=dz;d.y=YF;d.a=Math.atan2(e[1],e[0])});
+// проход у края сцены (трибуна 101) на «Ёлках» закрыт экранами: лестница есть, выхода нет; остальные номера идут подряд
+var SHUT=DOORS.splice(4,1);DOORS.forEach(function(d,i){d.n=i+1});
 var doorOf=P.map(function(q){var best=null,bd=1e9,isF=/Партер|Диваны/.test(q.s),qa=Math.atan2(q.z,q.x);
   DOORS.forEach(function(d){if((d.k==='t')!==isF)return;var v=isF?Math.hypot(d.x-q.x,d.z-q.z):Math.abs(Math.atan2(Math.sin(qa-d.a),Math.cos(qa-d.a)));if(v<bd){bd=v;best=d}});return best});
 function signTex(n){return canvasTex(256,96,function(g,w,h){g.fillStyle='#0d7a3e';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font='700 40px Onest,system-ui,sans-serif';g.textAlign='center';g.fillText('ВЫХОД',w/2-26,60);g.font='700 44px Onest,system-ui,sans-serif';g.fillText(n,w-38,62);g.strokeStyle='#fff';g.lineWidth=3;g.strokeRect(w-66,18,52,60)})}
@@ -548,7 +550,7 @@ for(var i=0;i<24;i++){var a=i/24*Math.PI*2,p=polar(a,WA*.975,WB*.975);dm.positio
     tr.q(pos(hi0,l.a(hi0),h),pos(hi1,l.a(hi1),h),pos(hi1,l.b(hi1),h),pos(hi1,l.b(hi1),h),Z);cp.q(pos(hi0,l.a(hi0),0),pos(hi1,l.b(hi1),0),pos(hi1,l.b(hi1),h),pos(hi0,l.a(hi0),h),Z);
     var yb=r===1?0:H5(r-1);ri.q(pos(hi0,l.a(hi0),yb),pos(hi1,l.a(hi1),yb),pos(hi1,l.a(hi1),h),pos(hi0,l.a(hi0),h),[[0,0],[.1,0],[.1,.35],[0,.35]])})});
   // лестницы в проходах
-  var ups=DOORS.filter(function(d){return d.k==='u'}),AIS=ups.map(function(d){return{low:1,w:d.sh?.96:1.25,ang:function(r){return Math.atan2(d.ais[r][1],d.ais[r][0])},exit:Math.atan2(d.z,d.x)}});
+  var ups=DOORS.filter(function(d){return d.k==='u'}).concat(SHUT),AIS=ups.map(function(d){return{low:1,w:d.sh?.96:1.25,ang:function(r){return Math.atan2(d.ais[r][1],d.ais[r][0])},exit:Math.atan2(d.z,d.x)}});
   [122,150].forEach(function(g){AIS.push({low:0,w:1.25,ang:function(){return g*DG}})});
   // барьер над 8-м рядом с разрывами у выходов
   for(var i=0;i<N;i++){var a=i/N*2*Math.PI,b=(i+1)/N*2*Math.PI,m=(a+b)/2,Ra=rowR(8,a)+.55,Rb=rowR(8,b)+.55;if(AIS.some(function(s){return Math.abs(norm(m-s.ang(8)))*Ra<.95}))continue;var y0=H5(8),y1=y0+.95;
@@ -558,9 +560,12 @@ for(var i=0;i<24;i++){var a=i/24*Math.PI*2,p=polar(a,WA*.975,WB*.975);dm.positio
   var bxG=new T.BoxGeometry(1,1,1),stepsA=[],stepsUp=[],nos=[];
   function step(a,r,off,w,y0,h,dep){var n=dirAt(a,r),R=rowIn(r,a),x=Math.cos(a)*R+n[0]*(off+dep/2),z=Math.sin(a)*R+n[1]*(off+dep/2);(r>=6?stepsUp:stepsA).push([x,y0+h/2,z,Math.atan2(n[0],n[1]),w,h,dep]);nos.push([x+n[0]*(dep/2-.02),y0+h+.006,z+n[1]*(dep/2-.02),Math.atan2(n[0],n[1]),w,.012,.045])}
   (function(){var im=new T.InstancedMesh(new T.CylinderGeometry(1,1,1,6),barM,RAILS.length),o=new T.Object3D(),up=new T.Vector3(0,1,0);RAILS.forEach(function(q,i){o.position.copy(q[0]).add(q[1]).multiplyScalar(.5);o.quaternion.setFromUnitVectors(up,q[1].clone().sub(q[0]).normalize());o.scale.set(q[2],q[0].distanceTo(q[1]),q[2]);o.updateMatrix();im.setMatrixAt(i,o.matrix)});scene.add(im)})();
-  AIS.forEach(function(s){for(var r=2;r<=8;r++){if(!s.low&&r<=6)continue;var a=s.ang(r),d=H5(r)-H5(r-1);if(r===6){for(var k=1;k<=3;k++)step(s.ang(6),6,(k-1)*.3,1.25,H5(5),d*(1-k/4),.3)}else step(a,r,0,r>6?1.25:s.w,H5(r-1),d/2,.34)}
+  AIS.forEach(function(s){for(var r=2;r<=8;r++){if(!s.low&&r<=6)continue;var a=s.ang(r),d=H5(r)-H5(r-1);if(r===6){for(var k=1;k<=3;k++)step(s.ang(6),6,(k-1)*.3,1.25,H5(5),d*(1-k/4),.3)}else step(a,r,0,r>6?1.25:s.w,H5(r-1),d/2,.46)}
     });   // нижних ступеней с пола до первого ряда нет — так просила площадка 28.11
   AIS.forEach(function(q){for(var r=7;r<=8;r++){var an=q.ang(r),dh=H5(r)-H5(r-1),nd=dirAt(an,r),R=rowIn(r,an);stepsUp.push([Math.cos(an)*R+nd[0]*.012,H5(r-1)+dh*.75,Math.sin(an)*R+nd[1]*.012,Math.atan2(nd[0],nd[1]),1.25,dh/2,.03])}});
+  AIS.forEach(function(q){var prev=null;for(var r=6;r<=8;r++){var an=q.ang(r),R=rowIn(r,an)+.12,side=an+.66/R,p=new T.Vector3(Math.cos(side)*R,H5(r),Math.sin(side)*R),t=p.clone();t.y+=.92;
+      var m1=new T.Mesh(new T.CylinderGeometry(.022,.022,.92,6),barM);m1.position.copy(p).add(t).multiplyScalar(.5);scene.add(m1);
+      if(prev){var m2=new T.Mesh(new T.CylinderGeometry(.026,.026,prev.distanceTo(t),6),barM);m2.position.copy(prev).add(t).multiplyScalar(.5);m2.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),t.clone().sub(prev).normalize());scene.add(m2)}prev=t}});
   function inst(list,mat){var im=new T.InstancedMesh(bxG,mat,list.length);list.forEach(function(s,i){dm.position.set(s[0],s[1],s[2]);dm.rotation.set(0,s[3],0);dm.scale.set(s[4],s[5],s[6]);dm.updateMatrix();im.setMatrixAt(i,dm.matrix)});dm.scale.set(1,1,1);scene.add(im)}
   inst(stepsA,[stairB,stairB,stairTop,stairB,stairB,stairB]);inst(stepsUp,upM);inst(nos,noseB);
   // верхние ряды 6–8 за сценой: по плану есть, на Яндексе не продаются
