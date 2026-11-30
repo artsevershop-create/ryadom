@@ -48,6 +48,7 @@ a.btn{color:var(--fg)}
 .door b{background:var(--door);color:#04210f;border-radius:6px;padding:1px 6px;font-size:11px}
 .door.on{color:var(--door)}
 .door span{flex:1}.door small{color:var(--mute)}
+.buyF{display:grid;gap:8px;margin-top:6px}.buyF input:not([type=checkbox]){height:42px;border-radius:10px;border:1px solid #34313f;background:#15131c;color:#fff;padding:0 12px;font:inherit;font-size:15px}.buyF .cons{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:#b9b6c6}.buyF .cons a{color:#f0b94a}@media (max-width:820px){#modal{position:fixed}}
 .my{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #1e1c26;font-size:13px}
 .my span{flex:1}.my small{color:var(--mute);display:block}
 .my button{background:none;border:0;color:var(--mute);cursor:pointer;font-size:16px}
@@ -261,7 +262,7 @@ var sectorOf=function(q){return q.s};
 /* ---------- сеансы (реальные даты из афиши; занятость 26.12 — по Яндекс Билетам, остальные условные) ---------- */
 var EVENTS=[{d:'26 декабря, сб',t:'17:00',iso:'2026-12-26 17:00',real:1},{d:'27 декабря, вс',t:'12:00',fill:.42,seed:11},{d:'27 декабря, вс',t:'17:00',fill:.58,seed:23},{d:'28 декабря, пн',t:'19:00',fill:.27,seed:37}];
 var ev=0,sold=[];
-function calcSold(){var e=EVENTS[ev],r=rng(e.seed||1);if(e.live){sold=P.map(function(q,i){var v=e.live[liveKey(q.s,q.r,q.p)];if(v==null)return q.u?2:1;if(v!==q.pr){q.pr=v;livePrice(v)}return 0});return}
+function calcSold(){var e=EVENTS[ev],r=rng(e.seed||1);if(e.live){sold=P.map(function(q,i){var v=e.live[liveKey(q.s,q.r,q.p)];if(!v)return q.u?2:1;if(v[0]!==q.pr){q.pr=v[0];livePrice(v[0])}return 0});return}
   sold=P.map(function(q){if(q.u)return 2;if(!q.ok)return 1;if(e.real)return 0;
   var near=Math.hypot(q.x-RC[0],q.z-RC[1]);return r()<e.fill*(1.25-near/45)?1:0})}
 calcSold();
@@ -274,14 +275,14 @@ function livePrice(p){if(priceCol[p])return;prices.push(p);prices.sort(function(
 
 /* ---------- живое наличие мест: сервис РЯДом читает API Яндекс Билетов (только чтение) ---------- */
 // ?live=<адрес> — другой источник для проверки; без ответа остаётся снимок, вшитый в страницу
-var LIVE_URL=decodeURIComponent((location.search.match(/[?&]live=([^&]+)/)||[])[1]||'https://lead.3dryad.ru/tickets/lakhta-elki'),liveAt=null;
+var liveBuy=false,LIVE_URL=decodeURIComponent((location.search.match(/[?&]live=([^&]+)/)||[])[1]||'https://lead.3dryad.ru/tickets/lakhta-elki'),liveAt=null;
 function liveKey(s,r,p){return String(s).replace(' (ограниченная видимость)','').replace(/ ([АВС])$/,function(m,c){return ' '+{'А':'A','В':'B','С':'C'}[c]})+'|'+r+'|'+p}
 function liveDay(iso){var d=new Date(iso.slice(0,10)+'T12:00:00');return d.getDate()+' '+['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'][d.getMonth()]+', '+['вс','пн','вт','ср','чт','пт','сб'][d.getDay()]}
 function applyLive(j){if(!j||!j.events||!j.events.length)return false;var keep=EVENTS[ev]&&EVENTS[ev].iso;
-  EVENTS=j.events.slice().sort(function(a,b){return a.date<b.date?-1:1}).map(function(e){var m={};e.t.forEach(function(x){m[liveKey(x[0],x[1],x[2])]=+x[3]});return{d:liveDay(e.date),t:e.date.slice(11,16),iso:e.date,real:1,live:m}});
-  ev=Math.max(0,EVENTS.findIndex(function(e){return e.iso===keep}));liveAt=j.updated;return true}
+  EVENTS=j.events.slice().sort(function(a,b){return a.date<b.date?-1:1}).map(function(e){var m={};e.t.forEach(function(x){m[liveKey(x[0],x[1],x[2])]=[+x[3],+x[4]]});return{d:liveDay(e.date),t:e.date.slice(11,16),iso:e.date,real:1,live:m,id:e.id}});
+  ev=Math.max(0,EVENTS.findIndex(function(e){return e.iso===keep}));liveAt=j.updated;liveBuy=!!j.buy;return true}
 function loadLive(){var c=new AbortController();setTimeout(function(){c.abort()},8000);
-  fetch(LIVE_URL,{signal:c.signal,cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!applyLive(j))return;calcSold();sel=sel.filter(isFree);last=sel.length?sel[sel.length-1]:-1;showRoute(last);buildCrowd();renderEvents();paint()}).catch(function(){})}
+  fetch(LIVE_URL,{signal:c.signal,cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!applyLive(j))return;calcSold();sel=sel.filter(isFree);last=sel.length?sel[sel.length-1]:-1;showRoute(last);buildCrowd();renderEvents();paint();if(EMBED&&liveBuy)$('payBtn').textContent='Перейти к оплате'}).catch(function(){})}
 
 /* ---------- чаша ---------- */
 var tMax=0;P.forEach(function(q){var t=Math.hypot(q.x/D.ell[0],q.z/D.ell[1]);if(t>tMax)tMax=t});
@@ -686,7 +687,7 @@ function drawMap(svg,full){var o='',vb=[BX[0],BZ[0],BX[1]-BX[0],BZ[1]-BZ[0]];svg
   o+='</g>';
   o=o.replace(/<text x="([^"]+)" y="([^"]+)"/g,function(m,x,y){return '<text dominant-baseline="central" x="'+x+'" y="'+y+'"'});
   svg.innerHTML=o}
-var mode='mix',mFit=false,mAt=null,MPX=mobile?66:52;   // MPX — точек экрана на метр на крупной схеме: кресло около 30 точек на телефоне, 24 на компьютере
+var mode='mix',mFit=false,mAt=null,MPX=mobile?42:42;   // MPX — точек экрана на метр на крупной схеме: кресло около 22 точек на телефоне, 19 на компьютере (крупнее — мало видно)
 // drawPhone — крупная схема с номерами, общая для телефона и компьютера
 function secName(k){return k.replace('Диваны, партер ','Диваны ')}
 function stagePt(){return[far.p[0]*.6+RC[0]*.4,far.p[1]*.6+RC[1]*.4]}
@@ -903,7 +904,21 @@ $('tourBtn').onclick=function(){if(tourI>=0){stopTour();return}$('tourBar').styl
 /* ---------- цикл ---------- */
 function resize(){var w=view.clientWidth,h=view.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(overAuto&&!seatView)preset('over')}
 window.addEventListener('resize',resize);resize();
-if(EMBED){$('payBtn').textContent='Купить на Яндекс Афише';$('payBtn').onclick=function(){openModal('<h2>Ваши места</h2><div class="note">Запомните их: на Яндекс Афише эти места нужно выбрать ещё раз.</div><div style="margin:12px 0">'+sel.map(function(i){var q=P[i];return '<div class="my"><span>'+label(q)+'<small>вход '+doorOf[i].n+'</small></span><b>'+fmt(q.pr)+'</b></div>'}).join('')+'</div><div class="row2" style="justify-content:space-between"><button class="btn" id="mBack">Назад</button><a class="btn pri" href="'+EVENT_URL+'" target="_blank" rel="noopener">Открыть Яндекс Афишу</a></div>');$('mBack').onclick=function(){$('modal').style.display='none'}}}
+// живые места: бронируем выбранные кресла и сразу ведём на страницу оплаты Яндекса; без живых данных — Яндекс Афиша, как раньше
+function liveTickets(){var e=EVENTS[ev];if(!liveBuy||!e.live||!e.id)return null;var ids=sel.map(function(i){var v=e.live[liveKey(P[i].s,P[i].r,P[i].p)];return v&&v[1]});return ids.every(Boolean)?ids:null}
+function buyForm(){var ids=liveTickets(),sum=sel.reduce(function(s,i){return s+P[i].pr},0),e=EVENTS[ev];
+  openModal('<h2>Оформление билетов</h2><div class="note">Голос Белого царства · '+e.d+' · '+e.t+' · Лахта Холл</div><div style="margin:10px 0">'+sel.map(function(i){var q=P[i];return '<div class="my"><span>'+label(q)+'<small>вход '+doorOf[i].n+'</small></span><b>'+fmt(q.pr)+'</b></div>'}).join('')+'</div>'+
+  '<form id="buyF" class="buyF"><input name="name" placeholder="Имя и фамилия" autocomplete="name" required maxlength="80"><input name="phone" type="tel" placeholder="Телефон" autocomplete="tel" required><input name="email" type="email" placeholder="Почта — сюда придут билеты" autocomplete="email" required>'+
+  '<label class="cons"><input type="checkbox" name="consent" required><span>Согласен на <a href="https://3dryad.ru/privacy.html" target="_blank" rel="noopener">обработку персональных данных</a> для оформления заказа</span></label>'+
+  '<div class="note">Итого '+fmt(sum)+' + сервисный сбор Яндекса. Места бронируются на 15 минут, оплата — на странице Яндекс Билетов.</div><div id="buyErr" class="note" style="color:#ff8a8a"></div>'+
+  '<div class="row2" style="justify-content:space-between"><button type="button" class="btn" id="mBack">Назад</button><button class="btn pri" id="buyGo">Перейти к оплате</button></div></form><div id="payForm" hidden></div>');
+  $('mBack').onclick=function(){$('modal').style.display='none'};
+  $('buyF').onsubmit=function(ev2){ev2.preventDefault();var f=this,b=$('buyGo');b.disabled=true;b.textContent='Бронируем места…';$('buyErr').textContent='';
+    fetch(LIVE_URL.replace(/[^/]+$/,'order'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event_id:e.id,tickets:ids,name:f.name.value,phone:f.phone.value,email:f.email.value,consent:f.consent.checked})})
+    .then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.error||'ошибка');var box=$('payForm');box.innerHTML=j.form;var pf=box.querySelector('form');
+      if(pf){pf.target='_top';b.textContent='Переходим к оплате…';pf.submit();return}var a=box.querySelector('a[href]');if(a){window.top.location.href=a.href;return}throw new Error('Яндекс не прислал ссылку на оплату')})
+    .catch(function(err){b.disabled=false;b.textContent='Перейти к оплате';$('buyErr').innerHTML=err.message+'. <a href="'+EVENT_URL+'" target="_blank" rel="noopener">Купить на Яндекс Афише</a>';loadLive()})}}
+if(EMBED){$('payBtn').textContent='Купить на Яндекс Афише';$('payBtn').onclick=function(){if(liveTickets()){buyForm();return}openModal('<h2>Ваши места</h2><div class="note">Запомните их: на Яндекс Афише эти места нужно выбрать ещё раз.</div><div style="margin:12px 0">'+sel.map(function(i){var q=P[i];return '<div class="my"><span>'+label(q)+'<small>вход '+doorOf[i].n+'</small></span><b>'+fmt(q.pr)+'</b></div>'}).join('')+'</div><div class="row2" style="justify-content:space-between"><button class="btn" id="mBack">Назад</button><a class="btn pri" href="'+EVENT_URL+'" target="_blank" rel="noopener">Открыть Яндекс Афишу</a></div>');$('mBack').onclick=function(){$('modal').style.display='none'}}}
 /* ---------- режим выступления (условное шоу) и спецэффекты ---------- */
 var FX={snow:0,beams:0,smoke:0,sparks:0,color:0,confetti:0},fxG=new T.Group(),showG=new T.Group(),fxT=0,dimK=0;scene.add(fxG);scene.add(showG);showG.visible=false;
 var houseL=[];scene.traverse(function(o){if(o.isHemisphereLight||o.isAmbientLight||o.isDirectionalLight)houseL.push({l:o,v:o.intensity})});
