@@ -335,7 +335,8 @@ for(var b=0;b<32;b++){var a=b/32*Math.PI*2,pts=[];for(var k=0;k<=12;k++){var ph=
   for(var k=1;k<=5;k++){var p=pts[k*2];m4.makeTranslation(p.x*.985,p.y-.25,p.z*.985);lamps.setMatrixAt(li++,m4)}}
 roof.add(lamps);
 var steelM=new T.MeshStandardMaterial({color:new T.Color('#2c2e33').convertSRGBToLinear(),metalness:.4,roughness:.6});
-for(var k=1;k<=6;k++){var ph=k/7*Math.PI/2*.92,ring2=new T.Mesh(new T.TorusGeometry(1,.09,5,96),steelM);ring2.rotation.x=Math.PI/2;ring2.scale.set(WA*Math.cos(ph)*.99,WB*Math.cos(ph)*.99,1);ring2.position.y=WH+Math.sin(ph)*DOME*.99-.15;roof.add(ring2)}
+// кольца купола — тонкие балки (раньше труба растягивалась в полосу 3 м и закрывала обзор сверху)
+for(var k=1;k<=6;k++){var ph=k/7*Math.PI/2*.92,rs=WA*Math.cos(ph)*.99,ring2=new T.Mesh(new T.TorusGeometry(1,.16/rs,5,96),steelM);ring2.rotation.x=Math.PI/2;ring2.scale.set(rs,WB*Math.cos(ph)*.99,rs);ring2.position.y=WH+Math.sin(ph)*DOME*.99-.15;roof.add(ring2)}
 
 /* ---------- ступени и ограждения ---------- */
 var tierP=P.filter(function(q){return q.sofa==null&&/^Ложа/.test(q.s)});
@@ -934,7 +935,7 @@ $('fxBtn').onclick=function(){var m=$('fxMenu');m.style.display=m.style.display=
 cv.addEventListener('pointerdown',function(){$('fxMenu').style.display='none'});
 function setShow(v){showOn=v;$('showBtn').classList.toggle('on',v);$('showBtn').textContent=v?'■ Остановить':'🎭 Выступление';if(v){setCrowd(true);if(!FX.beams)setFx('beams',1);if(paused)$('pauseBtn').click();if(outside&&!seatView){stopTour();overAuto=false;outside=false;goal={pos:clampPos(new T.Vector3(RC[0]-dirX*15,7,RC[1]-dirZ*15)),look:new T.Vector3(RC[0]+dirX*3,2.6,RC[1]+dirZ*3)}}toast('Условное выступление: зал заполнен зрителями')}else setFx('beams',0);buildCrowd()}
 $('showBtn').onclick=function(){setShow(!showOn)};
-buildCrowd();renderEvents();setMode(mobile?'map':'mix');paint();
+buildCrowd();renderEvents();setMode('mix');paint();
 preset('over');cur.pos.copy(goal.pos).multiplyScalar(1.15);cur.look.copy(tgt);
 $('loading').style.display='none';
 try{if(!mobile&&!localStorage.getItem('lakhtaHint'))showHint()}catch(e){if(!mobile)showHint()}
