@@ -199,15 +199,12 @@ svg.map text{font-family:var(--font-body);pointer-events:none}
 }
 @media (max-height:500px) and (orientation:landscape) and (min-width:821px){#panel{width:min(340px,40%)!important}}
 @media (max-width:360px){#fxBar button{font-size:10.5px!important;letter-spacing:-.02em;padding:0!important}}
-/* панель номеров во время выступления */
-#showCtl{position:absolute;right:64px;bottom:112px;z-index:4;padding:8px 10px;width:300px;max-width:calc(100% - 20px)}#showCtl[hidden]{display:none}
-#showCtl .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;font:700 10.5px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
-#showCtl button{border:1px solid var(--line);background:#ffffff10;color:var(--fg);border-radius:8px;cursor:pointer;font:600 12px var(--font-body);min-height:30px;padding:0 8px}
-#showCtl button.on{background:#f0b94a;border-color:#f0b94a;color:#1c1405}#showCtl #showMin{width:30px;padding:0;background:#ffffff14;color:var(--fg);border:0}
-#showCtl .acts{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:6px 0}#showCtl .tempo{display:flex;gap:4px;align-items:center;font-size:11.5px;color:var(--mute)}#showCtl .tempo button{flex:1;padding:0 4px}
-#showCtl.min{width:auto}#showCtl.min .acts,#showCtl.min .tempo{display:none}
+/* темп во время выступления */
+#showCtl{position:absolute;right:64px;bottom:112px;z-index:4;padding:5px 6px 5px 10px;display:flex;gap:4px;align-items:center;font-size:11.5px;color:var(--mute);max-width:calc(100% - 20px)}#showCtl[hidden]{display:none}
+#showCtl button{border:1px solid var(--line);background:#ffffff10;color:var(--fg);border-radius:8px;cursor:pointer;font:600 12px var(--font-body);min-height:30px;padding:0 9px}
+#showCtl button.on{background:#f0b94a;border-color:#f0b94a;color:#1c1405}
 #view.mapOn #showCtl{display:none}
-@media (max-width:820px){#showCtl{right:10px;bottom:152px;width:244px}#view.hasSel #showCtl{bottom:208px}#showCtl button{min-height:34px}}
+@media (max-width:820px){#showCtl{right:10px;bottom:152px}#view.hasSel #showCtl{bottom:208px}#showCtl button{min-height:34px}}
 @media (max-height:500px) and (orientation:landscape){#showCtl{bottom:84px!important;right:58px!important}}
 </style>
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -246,9 +243,7 @@ svg.map text{font-family:var(--font-body);pointer-events:none}
   <div id="tourBar" class="glass"><span id="tourName"></span><button class="btn" id="tourNext">Дальше</button><button class="btn" id="tourX">Стоп</button></div>
   <div id="toast" class="glass"></div>
   <div id="fxBar"><button id="pickBtn" class="pick">★ Подобрать места</button><button id="freeBtn" aria-pressed="false">🔵 Свободные места</button><button id="showBtn">🎭 Выступление</button><button id="fxBtn">✨ Спецэффекты</button><button id="crowdBtn2">👥 Зрители</button></div>
-  <div id="showCtl" class="glass" hidden><div class="hd">Номера на сцене <button id="showMin" title="Свернуть" aria-label="Свернуть панель номеров">–</button></div>
-    <div class="acts"><button data-act="acro" class="on" aria-pressed="true">Акробаты</button><button data-act="dance" class="on" aria-pressed="true">Танцоры</button><button data-act="jug" class="on" aria-pressed="true">Жонглёр</button><button data-act="wheel" class="on" aria-pressed="true">Колесо</button></div>
-    <div class="tempo"><span>Темп</span><button data-tempo="0.45" aria-pressed="false">Медленно</button><button data-tempo="1" class="on" aria-pressed="true">Обычно</button><button data-tempo="1.7" aria-pressed="false">Быстро</button></div></div>
+  <div id="showCtl" class="glass" role="group" aria-label="Темп выступления" hidden><span>Темп</span><button data-tempo="0.45" aria-pressed="false">Медленно</button><button data-tempo="1" class="on" aria-pressed="true">Обычно</button><button data-tempo="1.7" aria-pressed="false">Быстро</button></div>
   <div id="fxMenu" class="glass"><b>Спецэффекты</b><div class="g"><button data-fx="snow">❄ Снег</button><button data-fx="beams">🔦 Лучи</button><button data-fx="smoke">🌫 Дым</button><button data-fx="sparks">🎇 Искры</button><button data-fx="color">🌈 Цветной свет</button><button data-fx="confetti">🎉 Конфетти</button><button data-all="1">Включить все</button><button data-all="0">Выключить</button></div></div>
   <div id="dock" class="glass">
    <button id="seatBtn">Вид из кресла</button>
@@ -1107,8 +1102,8 @@ var ACR=[],ACN=[['#e5484d','#f0c24a'],['#4ea1ff','#e8f1ff'],['#e85ca7','#8b89f1'
 var DAN=[0,1,2,3].map(function(i){return artist(i%2?'#ffffff':'#bfe0ff','#7fb4e8')}),JUG=artist('#f5a623','#1d2a52',1.2),AER=artist('#f4f7ff','#c43f6f',1.05),hoop=new T.Mesh(new T.TorusGeometry(1.05,.045,8,48),new T.MeshStandardMaterial({color:0xe8eaf0,metalness:.8,roughness:.25,emissive:0x445066}));showG.add(hoop);
 // колесо с артисткой: стоит на полу посреди круглой площадки; группа крутится вокруг точки опоры, поэтому низ не отрывается
 var WHEEL=new T.Group(),wTilt=new T.Group(),WR=1.05;showG.add(WHEEL);WHEEL.add(wTilt);wTilt.add(hoop);wTilt.add(AER);hoop.position.set(0,WR+.045,0);AER.position.set(0,.1,0);
-// что показывать и в каком темпе — выбирает зритель на панели выступления
-var SHOW={acro:1,dance:1,jug:1,wheel:1},showSpeed=1,showT=0;
+// темп выступления выбирает зритель
+var showSpeed=1,showT=0;
 var JB=[];for(var i=0;i<5;i++){var b=new T.Mesh(new T.SphereGeometry(.1,12,10),new T.MeshBasicMaterial({color:new T.Color(CFC[i]).convertSRGBToLinear(),toneMapped:false}));showG.add(b);JB.push(b)}
 function pose(g,t,sp){var u=g.userData;u.lL.rotation.x=Math.sin(t*sp)*.7;u.lR.rotation.x=-Math.sin(t*sp)*.7;u.aL.rotation.z=-1.1-Math.sin(t*2.1)*.7;u.aR.rotation.z=1.1+Math.sin(t*2.1)*.7;g.position.y-=.8*(1-Math.cos(u.lL.rotation.x))*g.scale.y}
 var hue=new T.Color();
@@ -1122,12 +1117,12 @@ function fxStep(dt){fxT+=dt;var want=showOn?1:0;dimK+=(want-dimK)*Math.min(1,dt*
   sparks.visible=!!FX.sparks;if(FX.sparks&&dt){for(var i=0;i<SPN;i++){var o=spV[i],a=o.e/6*6.283;o.t+=dt;if(o.t>1.15)spNew(o);spP.setXYZ(i,RC[0]+Math.cos(a)*(RC[2]-.25)+o.vx*o.t*.7,Math.max(stH,stH+o.vy*o.t-5.2*o.t*o.t),RC[1]+Math.sin(a)*(RC[2]-.25)+o.vz*o.t*.7)}spP.needsUpdate=true}
   conf.visible=FX.confetti>0;if(FX.confetti>0&&dt){FX.confetti-=dt;cf.forEach(function(o,i){o.vy-=dt*4.2;if(o.vy<-1.3)o.vy=-1.3;o.vx*=1-dt*.5;o.vz*=1-dt*.5;o.x+=o.vx*dt;o.y+=o.vy*dt;o.z+=o.vz*dt;o.r+=o.w*dt;if(o.y<.06){o.y=.06;o.vx=o.vz=o.w=0}dm.position.set(o.x,o.y,o.z);dm.rotation.set(o.r,o.r*.7,o.r*.3);dm.scale.set(1,1,1);dm.updateMatrix();conf.setMatrixAt(i,dm.matrix)});conf.instanceMatrix.needsUpdate=true;if(FX.confetti<=0){FX.confetti=0;fxUI()}}
   showG.visible=showOn;if(showOn){showT+=dt*showSpeed;var s=showT;
-    ACR.forEach(function(g,i){g.visible=!!SHOW.acro;var a=s*.45+i/6*6.283,r=RC[2]*.68,hop=Math.pow(Math.max(0,Math.sin(s*2+i*1.05)),2)*.18;g.position.set(RC[0]+Math.cos(a)*r,stH+hop,RC[1]+Math.sin(a)*r);g.rotation.set(0,-a,0);pose(g,s+i,3.2)});
+    ACR.forEach(function(g,i){var a=s*.45+i/6*6.283,r=RC[2]*.68,hop=Math.pow(Math.max(0,Math.sin(s*2+i*1.05)),2)*.18;g.position.set(RC[0]+Math.cos(a)*r,stH+hop,RC[1]+Math.sin(a)*r);g.rotation.set(0,-a,0);pose(g,s+i,3.2)});
     // танцоры на широкой части сцены: поперёк оси сцены они стоят от 1,3 до 5 м влево, дальше края нет ни у кого
-    DAN.forEach(function(g,i){g.visible=!!SHOW.dance;var cx=RC[0]+dirX*12,cz=RC[1]+dirZ*12,side=-3.2+(i-1.5)*1.25,w=Math.sin(s*.9)*.7;g.position.set(cx-dirZ*side+dirX*w,stH,cz+dirX*side+dirZ*w);g.rotation.y=Math.atan2(-dirX,-dirZ)+Math.sin(s*1.4+i)*.9;pose(g,s+i*.4,3.2)});
-    JUG.visible=!!SHOW.jug;JUG.position.set(RC[0]+dirX*5.4,stH,RC[1]+dirZ*5.4);JUG.rotation.y=Math.atan2(-dirX,-dirZ);JUG.userData.aL.rotation.set(-1.2+Math.sin(s*6)*.3,0,-.2);JUG.userData.aR.rotation.set(-1.2-Math.sin(s*6)*.3,0,.2);
-    JB.forEach(function(bl,i){bl.visible=!!SHOW.jug;var u=(s*.75+i/5)%1,sn=Math.sin(u*6.283);bl.position.set(JUG.position.x-dirZ*sn*.45-dirX*.5,stH+1.5+Math.abs(Math.sin(u*Math.PI))*1.7,JUG.position.z+dirX*sn*.45-dirZ*.5)});
-    WHEEL.visible=!!SHOW.wheel;WHEEL.position.set(RC[0],stH,RC[1]);WHEEL.rotation.y=s*.8;wTilt.rotation.z=Math.sin(s*1.1)*.12;
+    DAN.forEach(function(g,i){var cx=RC[0]+dirX*12,cz=RC[1]+dirZ*12,side=-3.2+(i-1.5)*1.25,w=Math.sin(s*.9)*.7;g.position.set(cx-dirZ*side+dirX*w,stH,cz+dirX*side+dirZ*w);g.rotation.y=Math.atan2(-dirX,-dirZ)+Math.sin(s*1.4+i)*.9;pose(g,s+i*.4,3.2)});
+    JUG.position.set(RC[0]+dirX*5.4,stH,RC[1]+dirZ*5.4);JUG.rotation.y=Math.atan2(-dirX,-dirZ);JUG.userData.aL.rotation.set(-1.2+Math.sin(s*6)*.3,0,-.2);JUG.userData.aR.rotation.set(-1.2-Math.sin(s*6)*.3,0,.2);
+    JB.forEach(function(bl,i){var u=(s*.75+i/5)%1,sn=Math.sin(u*6.283);bl.position.set(JUG.position.x-dirZ*sn*.45-dirX*.5,stH+1.5+Math.abs(Math.sin(u*Math.PI))*1.7,JUG.position.z+dirX*sn*.45-dirZ*.5)});
+    WHEEL.position.set(RC[0],stH,RC[1]);WHEEL.rotation.y=s*.8;wTilt.rotation.z=Math.sin(s*1.1)*.12;
     var uA=AER.userData;uA.lL.rotation.set(0,0,-.3);uA.lR.rotation.set(0,0,.3);uA.aL.rotation.set(0,0,-1.95-Math.sin(s*1.3)*.12);uA.aR.rotation.set(0,0,1.95+Math.sin(s*1.3)*.12)}}
 function fxUI(){[].forEach.call(document.querySelectorAll('#fxMenu [data-fx]'),function(b){b.classList.toggle('on',!!FX[b.dataset.fx])});$('fxBtn').classList.toggle('on',Object.keys(FX).some(function(k){return FX[k]}))}
 function setFx(k,v){if(k==='confetti'){if(v){confStart();FX.confetti=9}else FX.confetti=0}else FX[k]=v?1:0;fxUI()}
@@ -1139,11 +1134,8 @@ var crowdBeforeShow=false;
 function setShow(v){if(v&&!showOn)crowdBeforeShow=crowdOn;showOn=v;$('showCtl').hidden=!v;$('showBtn').classList.toggle('on',v);$('showBtn').textContent=v?'■ Остановить':'🎭 Выступление';if(v){setCrowd(true);if(!FX.beams)setFx('beams',1);if(paused)$('pauseBtn').click();if(outside&&!seatView){stopTour();overAuto=false;outside=false;goal={pos:clampPos(new T.Vector3(RC[0]-dirX*15,7,RC[1]-dirZ*15)),look:new T.Vector3(RC[0]+dirX*3,2.6,RC[1]+dirZ*3)}}toast('Условное выступление: зал заполнен зрителями')}else{setFx('beams',0);setCrowd(crowdBeforeShow)}buildCrowd();updGone()}
 $('showBtn').onclick=function(){setShow(!showOn)};
 function mark(b,on){b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
-[].forEach.call(document.querySelectorAll('#showCtl [data-act]'),function(b){b.onclick=function(){var k=b.dataset.act;SHOW[k]=SHOW[k]?0:1;mark(b,!!SHOW[k])}});
 [].forEach.call(document.querySelectorAll('#showCtl [data-tempo]'),function(b){b.onclick=function(){showSpeed=+b.dataset.tempo;[].forEach.call(document.querySelectorAll('#showCtl [data-tempo]'),function(x){mark(x,x===b)})}});
-// на телефоне боком и на самых низких экранах панель сразу свёрнута, чтобы не закрывать сцену
-$('showMin').onclick=function(){var m=$('showCtl').classList.toggle('min');this.textContent=m?'+':'–';this.title=m?'Развернуть':'Свернуть'};
-if(mobile||innerHeight<520)$('showMin').onclick();
+
 $('freeBtn').onclick=function(){freeOnly=!freeOnly;paint();var n=freeLabel();toast(freeOnly?'Свободных мест: '+n+' — они голубые, занятые погашены':'Снова цвета цен')};
 buildCrowd();renderEvents();setMode('mix');paint();loadLive();setInterval(loadLive,180000);
 preset('over');cur.pos.copy(goal.pos).multiplyScalar(1.15);cur.look.copy(tgt);
