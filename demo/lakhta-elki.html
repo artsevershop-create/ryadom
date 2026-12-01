@@ -52,6 +52,7 @@ h3{font:600 11px var(--font-body);letter-spacing:.09em;text-transform:uppercase;
 .cat .nm{flex:1}.cat .nm small{display:block;color:var(--mute);font-size:11.5px}
 .cat .pr{font-weight:700}
 .cat.off{opacity:.38}
+.busyKey{display:flex;align-items:center;gap:10px;padding:8px 4px;font-size:12.5px;color:var(--mute)}.busyKey i{width:11px;height:11px;border-radius:3px;flex:none}
 .row2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .btn{padding:8px 12px;border-radius:9px;border:1px solid var(--line);background:var(--panel-2);cursor:pointer;font-size:13px;text-decoration:none;display:inline-block}
 .btn:hover{border-color:#4a4656}
@@ -217,11 +218,11 @@ svg.map text{font-family:var(--font-body);pointer-events:none}
   <div id="loading">Строим зал…</div>
   <div id="vm" class="glass"><button data-m="3d">3D</button><button data-m="mix" class="on">3D + схема</button><button data-m="map">Схема</button></div>
   <div id="mini" class="glass"><div class="hd">Схема зала <button id="miniAll" hidden>Весь зал</button><button id="miniX" title="Свернуть">–</button></div><svg class="map" id="miniSvg"></svg><div class="ft">Нажмите на зал — приблизится и покажет номера. Колесо или два пальца — масштаб.</div></div>
-  <div id="mapFull" class="glass"><div class="hd">Схема: нажмите на сектор, место или вход</div><button id="mapBack" class="btn" hidden>← Весь зал</button><div id="mapWrap"><svg class="map" id="fullSvg"></svg></div><div class="ft">Зелёные метки — входы-выходы: 1–6 наверху лестниц между секторами, 7–8 проходы в партер; номера условные. Синие линии — экраны по бокам сцены. Серые места заняты.</div></div>
+  <div id="mapFull" class="glass"><div class="hd">Схема: нажмите на сектор, место или вход</div><button id="mapBack" class="btn" hidden>← Весь зал</button><div id="mapWrap"><svg class="map" id="fullSvg"></svg></div><div class="ft">Зелёные метки — входы-выходы: 1–6 наверху лестниц между секторами, 7–8 проходы в партер; номера условные. Синие линии — экраны по бокам сцены. Серые места заняты. Секторы, где ничего не продаётся, не показаны.</div></div>
   <button id="fs" class="glass">⛶ На весь экран</button>
   <div id="tools">
    <button id="tourBtn" title="Автотур">▶</button>
-   <button id="crowdBtn" class="on" title="Зрители">👥</button>
+   <button id="crowdBtn" class="" title="Зрители">👥</button>
    <button id="pauseBtn" title="Пауза">⏸</button>
    <button id="zIn" title="Ближе">+</button>
    <button id="zOut" title="Дальше">−</button>
@@ -234,7 +235,7 @@ svg.map text{font-family:var(--font-body);pointer-events:none}
    <div><button class="btn" id="exitSeat" style="margin-top:6px">Вернуться к обзору</button></div></div>
   <div id="tourBar" class="glass"><span id="tourName"></span><button class="btn" id="tourNext">Дальше</button><button class="btn" id="tourX">Стоп</button></div>
   <div id="toast" class="glass"></div>
-  <div id="fxBar"><button id="pickBtn" class="pick">★ Подобрать места</button><button id="freeBtn" aria-pressed="false">🔵 Свободные места</button><button id="showBtn">🎭 Выступление</button><button id="fxBtn">✨ Спецэффекты</button><button id="crowdBtn2" class="on">👥 Зрители</button></div>
+  <div id="fxBar"><button id="pickBtn" class="pick">★ Подобрать места</button><button id="freeBtn" aria-pressed="false">🔵 Свободные места</button><button id="showBtn">🎭 Выступление</button><button id="fxBtn">✨ Спецэффекты</button><button id="crowdBtn2">👥 Зрители</button></div>
   <div id="fxMenu" class="glass"><b>Спецэффекты</b><div class="g"><button data-fx="snow">❄ Снег</button><button data-fx="beams">🔦 Лучи</button><button data-fx="smoke">🌫 Дым</button><button data-fx="sparks">🎇 Искры</button><button data-fx="color">🌈 Цветной свет</button><button data-fx="confetti">🎉 Конфетти</button><button data-all="1">Включить все</button><button data-all="0">Выключить</button></div></div>
   <div id="dock" class="glass">
    <button id="seatBtn">Вид из кресла</button>
@@ -333,14 +334,15 @@ function livePrice(p){if(priceCol[p])return;prices.push(p);prices.sort(function(
 
 /* ---------- живое наличие мест: сервис РЯДом читает API Яндекс Билетов (только чтение) ---------- */
 // ?live=<адрес> — другой источник для проверки; без ответа остаётся снимок, вшитый в страницу
-var liveBuy=false,LIVE_URL=decodeURIComponent((location.search.match(/[?&]live=([^&]+)/)||[])[1]||'https://lead.3dryad.ru/tickets/lakhta-elki'),liveAt=null;
+var liveBuy=false,liveRetry=0,LIVE_URL=decodeURIComponent((location.search.match(/[?&]live=([^&]+)/)||[])[1]||'https://lead.3dryad.ru/tickets/lakhta-elki'),liveAt=null;
 function liveKey(s,r,p){return String(s).replace(' (ограниченная видимость)','').replace(/ ([АВС])$/,function(m,c){return ' '+{'А':'A','В':'B','С':'C'}[c]})+'|'+r+'|'+p}
 function liveDay(iso){var d=new Date(iso.slice(0,10)+'T12:00:00');return d.getDate()+' '+['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'][d.getMonth()]+', '+['вс','пн','вт','ср','чт','пт','сб'][d.getDay()]}
 function applyLive(j){if(!j||!j.events||!j.events.length)return false;var keep=EVENTS[ev]&&EVENTS[ev].iso;
   EVENTS=j.events.slice().sort(function(a,b){return a.date<b.date?-1:1}).map(function(e){var m={};e.t.forEach(function(x){m[liveKey(x[0],x[1],x[2])]=[+x[3],+x[4],x[5]||'']});return{d:liveDay(e.date),t:e.date.slice(11,16),iso:e.date,real:1,live:m,id:e.id}});
   ev=Math.max(0,EVENTS.findIndex(function(e){return e.iso===keep}));liveAt=j.updated;liveBuy=!!j.buy;return true}
-function loadLive(){var c=new AbortController();setTimeout(function(){c.abort()},8000);
-  fetch(LIVE_URL,{signal:c.signal,cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!applyLive(j))return;calcSold();sel=sel.filter(isFree);pruneGroups();last=sel.length?sel[sel.length-1]:-1;showRoute(last);buildCrowd();renderEvents();paint();if(EMBED&&liveBuy)$('payBtn').textContent='Перейти к оплате'}).catch(function(){})}
+function loadLive(){var c=new AbortController();setTimeout(function(){c.abort()},30000);
+  function again(){if(!liveAt&&!liveRetry)liveRetry=setTimeout(function(){liveRetry=0;loadLive()},15000)}
+  fetch(LIVE_URL,{signal:c.signal,cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!applyLive(j))return;calcSold();sel=sel.filter(isFree);pruneGroups();last=sel.length?sel[sel.length-1]:-1;showRoute(last);buildCrowd();renderEvents();paint();if(EMBED&&liveBuy)$('payBtn').textContent='Перейти к оплате'}).catch(again)}
 
 /* ---------- чаша ---------- */
 var tMax=0;P.forEach(function(q){var t=Math.hypot(q.x/D.ell[0],q.z/D.ell[1]);if(t>tMax)tMax=t});
@@ -498,10 +500,10 @@ for(var i=0;i<NCH;i++){var q=P[i];dm.position.set(q.x,q.y,q.z);dm.rotation.set(0
 scene.add(seatsM);scene.add(backsM);var hitGeo=new T.BoxGeometry(.5,.95,.5);hitGeo.translate(0,.48,-.02);var hitM=new T.InstancedMesh(hitGeo,new T.MeshBasicMaterial(),NCH);hitM.visible=false;for(var hi=0;hi<NCH;hi++){seatsM.getMatrixAt(hi,dm.matrix);hitM.setMatrixAt(hi,dm.matrix)}
 var frameGeo=new T.BoxGeometry(.035,.62,.4);frameGeo.translate(.255,.31,-.04);var frames=new T.InstancedMesh(frameGeo,new T.MeshStandardMaterial({color:0x8e9298,metalness:.7,roughness:.35}),NCH);
 for(var i=0;i<NCH;i++){var q=P[i];dm.position.set(q.x,q.y,q.z);dm.rotation.set(0,q.f,0);dm.scale.set(q.wx||1,1,1);dm.updateMatrix();frames.setMatrixAt(i,dm.matrix)}scene.add(frames);
-var sofaM=new T.MeshStandardMaterial({color:0x121316,roughness:.35});
+var sofaM=new T.MeshStandardMaterial({color:0x121316,roughness:.35}),SOFAG=[];
 var plinthM=new T.MeshStandardMaterial({color:0x0c0c0e,roughness:.6});
 D.sofas.forEach(function(o){var g=new T.Group();var pl=new T.Mesh(new T.BoxGeometry(1.9,.16,1.25),plinthM);pl.position.set(0,.08,-.05);g.add(pl);var base=new T.Mesh(new T.BoxGeometry(1.6,.36,.78),sofaM);base.position.y=.18;g.add(base);var bk=new T.Mesh(new T.BoxGeometry(1.6,.5,.16),sofaM);bk.position.set(0,.6,-.31);g.add(bk);
-  [-1,1].forEach(function(s){var arm=new T.Mesh(new T.BoxGeometry(.14,.28,.78),sofaM);arm.position.set(s*.73,.5,0);g.add(arm)});g.position.set(o.x,0,o.z);g.rotation.y=o.rot;scene.add(g)});
+  [-1,1].forEach(function(s){var arm=new T.Mesh(new T.BoxGeometry(.14,.28,.78),sofaM);arm.position.set(s*.73,.5,0);g.add(arm)});g.position.set(o.x,0,o.z);g.rotation.y=o.rot;scene.add(g);SOFAG.push(g)});
 var NS=P.length-NCH,cushGeo=new T.BoxGeometry(.46,.1,.56);cushGeo.translate(0,.41,.04);
 var cushM=new T.InstancedMesh(cushGeo,new T.MeshStandardMaterial({roughness:.45}),NS);
 for(var j=0;j<NS;j++){var q=P[NCH+j];dm.position.set(q.x,0,q.z);dm.rotation.set(0,q.f,0);dm.updateMatrix();cushM.setMatrixAt(j,dm.matrix)}scene.add(cushM);
@@ -510,7 +512,7 @@ for(var j=0;j<NS;j++){var q=P[NCH+j];dm.position.set(q.x,0,q.z);dm.rotation.set(
 var bodyGeo=new T.CylinderGeometry(.17,.21,.62,6);bodyGeo.translate(0,.82,-.04);var headGeo=new T.SphereGeometry(.12,7,5);headGeo.translate(0,1.25,-.02);
 var crowdU={uT:{value:0},uA:{value:0}};function liveCrowd(m){m.onBeforeCompile=function(s){s.uniforms.uT=crowdU.uT;s.uniforms.uA=crowdU.uA;s.vertexShader='uniform float uT;uniform float uA;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nfloat ph=instanceMatrix[3].x*3.1+instanceMatrix[3].z*5.7;transformed.y+=uA*.05*abs(sin(uT*5.+ph));transformed.x+=uA*.03*sin(uT*2.3+ph);\n#endif')};return m}
 var figMat=liveCrowd(new T.MeshStandardMaterial({roughness:.8}));var bodies=new T.InstancedMesh(bodyGeo,figMat,P.length),heads=new T.InstancedMesh(headGeo,liveCrowd(new T.MeshStandardMaterial({color:0xffffff,roughness:.85})),P.length);
-bodies.setColorAt(0,new T.Color(1,1,1));heads.setColorAt(0,new T.Color(1,1,1));scene.add(bodies);scene.add(heads);var crowdOn=true,crowdIdx=[];
+bodies.setColorAt(0,new T.Color(1,1,1));heads.setColorAt(0,new T.Color(1,1,1));scene.add(bodies);scene.add(heads);var crowdOn=false,crowdIdx=[];
 var showOn=false;function buildCrowd(){crowdIdx=[];var r=rng(ev+5),cols=['#b4474a','#3f6fa8','#d9a441','#5c8a5a','#8a5a9c','#c9cdd6','#4a5568','#d27f9b','#2f7f86','#7a5a44'],skin=['#c99a78','#b98563','#d8ab88','#a8734f'];
   P.forEach(function(q,i){var u=r();if(sold[i]===1||(showOn&&!q.u&&sel.indexOf(i)<0&&u<.88))crowdIdx.push(i)});bodies.count=heads.count=crowdIdx.length;
   dm.scale.set(1,1,1);crowdIdx.forEach(function(i,k){var q=P[i];dm.position.set(q.x,q.sofa!=null?-.04:q.y,q.z);dm.rotation.set(0,q.f,0);dm.updateMatrix();bodies.setMatrixAt(k,dm.matrix);heads.setMatrixAt(k,dm.matrix);bodies.setColorAt(k,new T.Color(cols[Math.floor(r()*cols.length)]).convertSRGBToLinear());heads.setColorAt(k,new T.Color(skin[Math.floor(r()*skin.length)]).convertSRGBToLinear())});if(heads.instanceColor)heads.instanceColor.needsUpdate=true;
@@ -673,7 +675,7 @@ for(var i=0;i<24;i++){var a=i/24*Math.PI*2,p=polar(a,WA*.975,WB*.975);dm.positio
   var US=[];for(var r=6;r<=8;r++){var a=60.5*DG;while(a<207.5*DG){var R=rowR(r,a);if(!AIS.some(function(s){return Math.abs(norm(a-s.ang(r)))*R<.9})){var n=dirAt(a,r);US.push([Math.cos(a)*R,H5(r),Math.sin(a)*R,Math.atan2(n[0],n[1])])}a+=.535/R}}
   [[.55,0],[1.25,0]].forEach(function(o){var a=65*DG;while(a<204*DG){var R=rowR(8,a)+1.6+o[0],w=polar(a,WA*.985,WB*.985);if(Math.hypot(w[0],w[1])-R>.35){var k=((a-64*DG)*(rowR(8,a)+1.5)/4.4)%1;if(k>.14&&k<.86){var n=dirAt(a,8);US.push([Math.cos(a)*R,H5(8)+.4,Math.sin(a)*R,Math.atan2(n[0],n[1])])}}a+=.56/R}});
   var um=lin('#2c3038',{roughness:.85}),u1=new T.InstancedMesh(seatGeo,um,US.length),u2=new T.InstancedMesh(backGeo,um,US.length);
-  US.forEach(function(s,i){dm.position.set(s[0],s[1],s[2]);dm.rotation.set(0,s[3],0);dm.scale.set(1,1,1);dm.updateMatrix();u1.setMatrixAt(i,dm.matrix);u2.setMatrixAt(i,dm.matrix)});scene.add(u1);scene.add(u2);window.UNSOLD=US.length;
+  US.forEach(function(s,i){dm.position.set(s[0],s[1],s[2]);dm.rotation.set(0,s[3],0);dm.scale.set(1,1,1);dm.updateMatrix();u1.setMatrixAt(i,dm.matrix);u2.setMatrixAt(i,dm.matrix)});u1.visible=u2.visible=false;scene.add(u1);scene.add(u2);window.UNSOLD=US.length;
   var par=[],a=64*DG;while(a<206*DG){var w=polar(a,WA*.985,WB*.985),Rw=Math.hypot(w[0],w[1]),R0=rowR(8,a)+1.5;if(Rw-R0>.6)par.push([Math.cos(a)*(R0+Rw)/2,H5(8)+1.05,Math.sin(a)*(R0+Rw)/2,Math.PI/2-a,.16,2.1,Rw-R0]);a+=4.4/R0}
   inst(par,lin('#3a3c41',{roughness:.9}));
   var bar=[];a=64*DG;while(a<205*DG){var R1=rowR(8,a)+1.6,n=dirAt(a,8);bar.push([Math.cos(a)*R1,H5(8)+.85,Math.sin(a)*R1,Math.atan2(n[0],n[1]),.62,.95,.08]);a+=.6/R1}
@@ -711,9 +713,9 @@ function showRoute(i){routeG.children.forEach(function(c){c.geometry&&c.geometry
 var sel=[],hlSec=null,hlDoor=null,last=-1,tmpC=new T.Color();
 function isFree(i){return sold[i]===0}
 var realCol=false;
-var freeOnly=false;
+var freeOnly=false,BUSY='#62646d';   // занятое место
 function freeLabel(){var n=0;for(var i=0;i<P.length;i++)if(isFree(i))n++;var b=$('freeBtn');if(!b)return n;b.classList.toggle('on',freeOnly);b.setAttribute('aria-pressed',freeOnly);b.textContent=(freeOnly?'✓ Свободные: ':'🔵 Свободные: ')+n;return n}
-function colorOf(i){var q=P[i];if(sel.indexOf(i)>=0)return '#12FF5E';if(freeOnly)return isFree(i)?'#00CFFF':'#26262c';if(realCol)return q.sofa!=null?'#2a2b2f':'#5f6894';if(sold[i])return '#2c2c34';return priceOn[q.pr]?priceCol[q.pr]:'#3a3744'}
+function colorOf(i){var q=P[i];if(sel.indexOf(i)>=0)return '#12FF5E';if(freeOnly)return isFree(i)?'#00CFFF':'#26262c';if(realCol)return q.sofa!=null?'#2a2b2f':'#5f6894';if(sold[i])return BUSY;return priceOn[q.pr]?priceCol[q.pr]:'#3a3744'}
 function backOf(i,c){var q=P[i];return realCol&&sel.indexOf(i)<0&&/Трибуна/.test(q.s)&&q.r>=6?'#d7c08f':c}
 function dimmed(i){var q=P[i];return (hlSec&&q.s!==hlSec)||(hlDoor&&doorOf[i]!==hlDoor)}
 var selG=new T.Group(),pinTex={},ringGeo=new T.TorusGeometry(.38,.055,8,36),ringMat=new T.MeshBasicMaterial({color:0x2dff6e,transparent:true,depthTest:false,toneMapped:false});scene.add(selG);
@@ -726,7 +728,18 @@ function updSelMarks(){while(selG.children.length){var o=selG.children.pop();if(
 // пульс; размер булавки на экране постоянный (около 48 точек); из самого кресла свою метку не показываем
 function stepSelMarks(){if(!selG.children.length)return;var a=Math.sin(performance.now()/170),h=(mobile?42:50)*2*Math.tan(cam.fov*Math.PI/360)/Math.max(1,view.clientHeight)*(1+.1*a),own=seatView?seatView.eye:null;
   ringMat.opacity=.7+.3*a;selG.children.forEach(function(o){var q=P[o.userData.seat];o.visible=!(own&&Math.hypot(q.x-own.x,q.z-own.z)<.6);if(o.isSprite)o.scale.set(h*128/168,h,1);else o.scale.set(1+.18*a,1+.18*a,1)})}
-function paint(){updSelMarks();for(var i=0;i<P.length;i++){tmpC.set(colorOf(i)).convertSRGBToLinear();if(dimmed(i)&&sel.indexOf(i)<0)tmpC.multiplyScalar(.22);
+var goneKey='';
+var aliveFor=null,alive={};
+function dead(i){if(aliveFor!==sold){aliveFor=sold;alive={};for(var k=0;k<P.length;k++)if(sold[k]===0)alive[P[k].s]=1}return !alive[P[i].s]}
+function gone(i){return dead(i)&&!crowdOn&&!showOn}
+function updGone(){var key='',i;for(i=0;i<P.length;i++)key+=gone(i)?'1':'0';if(key===goneKey)return;goneKey=key;
+  for(i=0;i<P.length;i++){var q=P[i],off=key.charAt(i)==='1',chair=i<NCH,j=chair?i:i-NCH;
+    // спрятанное уводим глубоко под пол: так оно не видно и не ловит нажатия
+    dm.position.set(q.x,off?-1000:(chair?q.y:0),q.z);dm.rotation.set(0,q.f,0);dm.scale.set(chair?q.wx||1:1,1,1);dm.updateMatrix();
+    if(chair){seatsM.setMatrixAt(j,dm.matrix);backsM.setMatrixAt(j,dm.matrix);frames.setMatrixAt(j,dm.matrix);hitM.setMatrixAt(j,dm.matrix)}else cushM.setMatrixAt(j,dm.matrix)}
+  dm.scale.set(1,1,1);[seatsM,backsM,frames,hitM,cushM].forEach(function(m){m.instanceMatrix.needsUpdate=true});
+  SOFAG.forEach(function(g,k){g.visible=P.some(function(q,i){return q.sofa===k&&!gone(i)})})}
+function paint(){updGone();updSelMarks();for(var i=0;i<P.length;i++){tmpC.set(colorOf(i)).convertSRGBToLinear();if(dimmed(i)&&sel.indexOf(i)<0)tmpC.multiplyScalar(.22);
     if(i<NCH){seatsM.setColorAt(i,tmpC);var bc=backOf(i,null);if(bc){var c2=new T.Color(bc).convertSRGBToLinear();if(dimmed(i))c2.multiplyScalar(.22);backsM.setColorAt(i,c2)}else backsM.setColorAt(i,tmpC)}else cushM.setColorAt(i-NCH,tmpC)}
   seatsM.instanceColor.needsUpdate=backsM.instanceColor.needsUpdate=cushM.instanceColor.needsUpdate=true;drawMaps();renderPanel();if(showOn)buildCrowd()}
 
@@ -753,9 +766,9 @@ function drawMap(svg,full){var o='',vb=[BX[0],BZ[0],BX[1]-BX[0],BZ[1]-BZ[0]];svg
   ['left','main','right'].forEach(function(k){var pts=SCREENS[k],m=[(pts[0][0]+pts[1][0])/2,(pts[0][1]+pts[1][1])/2];o+='<polyline points="'+pts.map(function(p){return p.join(',')}).join(' ')+'" fill="none" stroke="#4ea1ff" stroke-width="'+(full?.45:.6)+'" stroke-linecap="round"/>';
     var ml=Math.hypot(m[0]-RC[0],m[1]-RC[1]),lx=m[0]+(m[0]-RC[0])/ml*1.5,lz=m[1]+(m[1]-RC[1])/ml*1.5;o+='<text x="'+lx.toFixed(2)+'" y="'+lz.toFixed(2)+'" font-size="'+(full?1.1:1.4)+'" fill="#7db8ff" text-anchor="middle" font-weight="700">Экран</text>'});
   o+='<text x="'+(far.p[0]*.6+RC[0]*.4)+'" y="'+(far.p[1]*.6+RC[1]*.4)+'" font-size="1.6" fill="#d5d8de" text-anchor="middle">Сцена</text>';
-  SHAPES.forEach(function(sh){var sc=SECS[sh.s],free=sc.idx.filter(isFree).length,op=full?.18:(.25+.65*free/sc.n);var col=sc.idx.some(function(i){return P[i].u})?'#3a3744':priceCol[sc.min];
+  SHAPES.forEach(function(sh){var sc=SECS[sh.s],free=sc.idx.filter(isFree).length;if(!free)return;var op=full?.18:(.25+.65*free/sc.n);var col=sc.idx.some(function(i){return P[i].u})?'#3a3744':priceCol[sc.min];
     o+='<polygon class="sec'+(hlSec===sh.s?' on':'')+'" data-s="'+sh.s+'" fill="'+col+'" fill-opacity="'+op.toFixed(2)+'" points="'+sh.pts.map(function(p){return p[0].toFixed(2)+','+p[1].toFixed(2)}).join(' ')+'"/>'});
-  if(full){P.forEach(function(q,i){o+='<circle class="seat" data-i="'+i+'" cx="'+q.x.toFixed(2)+'" cy="'+q.z.toFixed(2)+'" r=".23" fill="'+colorOf(i)+'"'+(dimmed(i)&&sel.indexOf(i)<0?' fill-opacity=".25"':'')+'/>'})}
+  if(full){P.forEach(function(q,i){if(dead(i))return;o+='<circle class="seat" data-i="'+i+'" cx="'+q.x.toFixed(2)+'" cy="'+q.z.toFixed(2)+'" r=".23" fill="'+colorOf(i)+'"'+(dimmed(i)&&sel.indexOf(i)<0?' fill-opacity=".25"':'')+'/>'})}
   else Object.keys(SECS).forEach(function(k){if(/Диваны|^Ложа/.test(k))return;var s=SECS[k];o+='<text x="'+s.x.toFixed(1)+'" y="'+(s.z+.5).toFixed(1)+'" font-size="1.5" fill="#fff" text-anchor="middle" font-weight="700">'+shortName(k)+'</text>'});
   if(route2d.length)o+='<polyline points="'+route2d.map(function(p){return p[0].toFixed(2)+','+p[1].toFixed(2)}).join(' ')+'" fill="none" stroke="#8dff7a" stroke-width="'+(full?.25:.45)+'" stroke-linejoin="round"/>';
   DOORS.forEach(function(d){var on=hlDoor===d,c=on?'#8dff7a':'#3ddc84',r=full?1.05:1.5,bx=d.k==='t'?d.bx:d.ais[1][0],bz=d.k==='t'?d.bz:d.ais[1][1],lx=d.x+(d.x-RC[0])*0,ux=d.x-bx,uz=d.z-bz,ul=Math.hypot(ux,uz)||1;
@@ -775,20 +788,20 @@ function phoneBox(){var xs=[],zs=[];P.forEach(function(q){xs.push(q.x);zs.push(q
   var x0=Math.min.apply(0,xs)-1.2,z0=Math.min.apply(0,zs)-1.2;return[x0,z0,Math.max.apply(0,xs)+1.2-x0,Math.max.apply(0,zs)+1.2-z0]}
 function nearSeat(x,z,freeOnly){var best=-1,bd=1e9;P.forEach(function(q,i){if(freeOnly&&!isFree(i))return;var d=Math.hypot(q.x-x,q.z-z);if(d<bd){bd=d;best=i}});return best}
 function phoneHead(){var hd=$('mapFull').querySelector('.hd');if(mFit){hd.textContent=mobile?'Коснитесь зала — места откроются крупно':'Нажмите на зал — места откроются крупно · на выход — путь к нему';return}
-  var i=nearSeat(mAt[0],mAt[1]);if(i<0)return;var s=stagePt(),dir=Math.round(Math.atan2(s[1]-mAt[1],s[0]-mAt[0])/(Math.PI/4));
+  var i=nearSeat(mAt[0],mAt[1],true);if(i<0)return;var s=stagePt(),dir=Math.round(Math.atan2(s[1]-mAt[1],s[0]-mAt[0])/(Math.PI/4));
   hd.textContent=secName(P[i].s)+' · сцена '+['→','↘','↓','↙','←','↖','↑','↗','←'][(dir+8)%8]+(mobile?' · двигайте пальцем':' · тяните мышью или крутите колесо')}
 function drawPhone(){var svg=$('fullSvg'),w=$('mapWrap'),vb=phoneBox(),s=stagePt(),o='';$('mapFull').classList.toggle('sec',!mFit);$('mapBack').hidden=false;$('mapBack').textContent=mFit?'Крупно, с номерами':'← Весь зал';
   // первый показ: середина сектора, где больше всего свободных мест, чтобы экран был заполнен креслами
   if(!mAt){var top=null,tn=0;Object.keys(SECS).forEach(function(k){var n=SECS[k].idx.filter(isFree).length;if(n>tn){tn=n;top=SECS[k]}});var f=top?nearSeat(top.x,top.z,true):-1;mAt=f<0?[RC[0],RC[1]]:[P[f].x,P[f].z]}
   svg.setAttribute('viewBox',vb.join(' '));svg.style.width=mFit?'':Math.round(vb[2]*MPX)+'px';svg.style.height=mFit?'':Math.round(vb[3]*MPX)+'px';
   o+='<polygon class="st" points="'+D.stage.map(function(p){return p.join(',')}).join(' ')+'"/><circle cx="'+RC[0]+'" cy="'+RC[1]+'" r="'+RC[2]+'" fill="#4a4d54"/><text x="'+s[0]+'" y="'+s[1]+'" font-size="2.4" fill="#fff" text-anchor="middle" dominant-baseline="central">Сцена</text>';
-  if(!mFit){var rows={};P.forEach(function(q,i){var k=q.s+'|'+q.r;(rows[k]=rows[k]||[]).push(i)});
+  if(!mFit){var rows={};P.forEach(function(q,i){if(dead(i))return;var k=q.s+'|'+q.r;(rows[k]=rows[k]||[]).push(i)});
     Object.keys(rows).forEach(function(k){var a=rows[k].sort(function(a,b){return P[a].p-P[b].p}),A=P[a[0]],B=P[a[a.length>1?1:0]],dx=A.x-B.x,dz=A.z-B.z,l=Math.hypot(dx,dz)||1,r=A.r;if(a.length<2){dx=-1;dz=0;l=1}
       if(!/Ложа|Диваны/.test(A.s)){o+='<text x="'+(A.x+dx/l*.62).toFixed(2)+'" y="'+(A.z+dz/l*.62).toFixed(2)+'" font-size=".22" fill="#f0b94a" font-weight="800" text-anchor="middle" dominant-baseline="central">ряд '+r+'</text>';
         a.forEach(function(i,n){if(n%6!==3)return;var q=P[i];o+='<text x="'+(q.x+Math.sin(q.f)*.42).toFixed(2)+'" y="'+(q.z+Math.cos(q.f)*.42).toFixed(2)+'" font-size=".19" fill="#f0b94a" font-weight="800" text-anchor="middle" dominant-baseline="central">р.'+r+'</text>'})}})}
   ['left','main','right'].forEach(function(k){var a=SCREENS[k],m=[(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2];o+='<polyline points="'+a.map(function(p){return p.join(',')}).join(' ')+'" fill="none" stroke="#4ea1ff" stroke-width=".3" stroke-linecap="round" pointer-events="none"/><text x="'+m[0]+'" y="'+(m[1]+.8)+'" font-size="'+(mFit?1.4:.5)+'" font-weight="700" fill="#7db8ff" text-anchor="middle" dominant-baseline="central">Экран</text>'});
   if(route2d.length)o+='<polyline points="'+route2d.map(function(p){return p[0].toFixed(2)+','+p[1].toFixed(2)}).join(' ')+'" fill="none" stroke="#8dff7a" stroke-width=".12" stroke-linejoin="round" pointer-events="none"/>';
-  P.forEach(function(q,i){var on=sel.indexOf(i)>=0,free=isFree(i);o+='<circle class="seat" data-i="'+i+'" cx="'+q.x.toFixed(2)+'" cy="'+q.z.toFixed(2)+'" r="'+(mFit&&on?.6:.23)+'" fill="'+colorOf(i)+'"'+(dimmed(i)&&!on?' fill-opacity=".25"':'')+''+(on?' stroke="#3ddc84" stroke-width="'+(mFit?.3:.09)+'"':'')+'/>';
+  P.forEach(function(q,i){if(dead(i))return;var on=sel.indexOf(i)>=0,free=isFree(i);o+='<circle class="seat" data-i="'+i+'" cx="'+q.x.toFixed(2)+'" cy="'+q.z.toFixed(2)+'" r="'+(mFit&&on?.6:.23)+'" fill="'+colorOf(i)+'"'+(dimmed(i)&&!on?' fill-opacity=".25"':'')+''+(on?' stroke="#3ddc84" stroke-width="'+(mFit?.3:.09)+'"':'')+'/>';
     if(!mFit)o+='<text x="'+q.x.toFixed(2)+'" y="'+q.z.toFixed(2)+'" font-size=".21" font-weight="800" fill="'+(on?'#04210f':free?'#fff':'#8d8a99')+'"'+(on||!free?'':' stroke="#000" stroke-width=".045" paint-order="stroke"')+' text-anchor="middle" dominant-baseline="central">'+q.p+'</text>'});
   DOORS.forEach(function(d){var c=hlDoor===d?'#8dff7a':'#3ddc84',x=d.x.toFixed(2),z=d.z.toFixed(2);o+='<g class="dr" data-d="'+d.n+'"><circle cx="'+x+'" cy="'+z+'" r="'+(mFit?1.5:.42)+'" fill="'+c+'" stroke="#04210f" stroke-width=".07"/><text x="'+x+'" y="'+z+'" font-size="'+(mFit?1.7:.46)+'" font-weight="800" fill="#04210f" text-anchor="middle" dominant-baseline="central">'+d.n+'</text>'+(mFit?'':'<text x="'+x+'" y="'+(d.z+.68).toFixed(2)+'" font-size=".26" font-weight="700" fill="'+c+'" stroke="#0b0a10" stroke-width=".09" paint-order="stroke" text-anchor="middle" dominant-baseline="central">Выход '+d.n+'</text>')+'</g>'});
   svg.innerHTML=o;
@@ -812,7 +825,7 @@ function miniPoint(x,y){var m=$('miniSvg').getScreenCTM();return m?new DOMPoint(
 // k < 1 — приблизить; точка (px,py) схемы остаётся под курсором
 function miniZoom(k,px,py){var f=miniBox(),v=miniV||f,w=Math.max(mobile?5:8,v[2]*k);if(w>=f[2]*.98){miniV=null;miniApply();return}var s=w/v[2];miniV=[px-(px-v[0])*s,py-(py-v[1])*s,w,v[3]*s];miniApply()}
 function drawMini(){var svg=$('miniSvg');drawMap(svg,true);var o='';
-  P.forEach(function(q,i){var on=sel.indexOf(i)>=0,free=isFree(i);o+='<text x="'+q.x.toFixed(2)+'" y="'+q.z.toFixed(2)+'" font-size=".24" font-weight="800" fill="'+(free||on?'#fff':'#8d8a99')+'"'+(freeOnly&&!free&&!on?' opacity=".18"':'')+(free?' stroke="#000" stroke-width=".05" paint-order="stroke"':'')+' text-anchor="middle" dominant-baseline="central">'+q.p+'</text>';});
+  P.forEach(function(q,i){if(dead(i))return;var on=sel.indexOf(i)>=0,free=isFree(i);o+='<text x="'+q.x.toFixed(2)+'" y="'+q.z.toFixed(2)+'" font-size=".24" font-weight="800" fill="'+(free||on?'#fff':'#8d8a99')+'"'+(freeOnly&&!free&&!on?' opacity=".18"':'')+(free?' stroke="#000" stroke-width=".05" paint-order="stroke"':'')+' text-anchor="middle" dominant-baseline="central">'+q.p+'</text>';});
   svg.insertAdjacentHTML('beforeend',o);miniApply()}
 (function(){var s=$('miniSvg'),pts=new Map(),moved=0,pinch=0;
   s.addEventListener('wheel',function(e){e.preventDefault();var p=miniPoint(e.clientX,e.clientY);if(p)miniZoom(e.deltaY>0?1.25:.8,p.x,p.y)},{passive:false});
@@ -965,7 +978,9 @@ function usePick(o){if(mobile&&mode==='map')setMode('3d');var ids=o.ids.filter(i
 $('bestBtn').onclick=function(){var r=findPlaces();if(r.length)usePick(r[0]);};
 function showTab(n){[].forEach.call(document.querySelectorAll('#tabs button'),function(b){var on=b.dataset.tab===n;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});$('tabPick').hidden=n!=='pick';$('tabHall').hidden=n!=='hall';if(!mobile)$('scroll').scrollTop=0}
 [].forEach.call(document.querySelectorAll('#tabs button'),function(b){b.onclick=function(){showTab(b.dataset.tab);if(mobile){var y=$('scroll').getBoundingClientRect().top+scrollY-$('pinned').offsetHeight;if(scrollY>y)scrollTo(0,y)}}});
-$('pickBtn').onclick=function(){showTab('pick');$('panel').classList.remove('hide');resize();findPlaces();var p=$('picker');p.scrollIntoView({behavior:'smooth',block:'start'});p.classList.remove('flash');void p.offsetWidth;p.classList.add('flash')};
+$('pickBtn').onclick=function(){showTab('pick');$('panel').classList.remove('hide');resize();findPlaces();var p=$('picker');
+  // на телефоне верх панели закреплён: прокручиваем так, чтобы он не накрыл «Сколько человек»
+  p.style.scrollMarginTop=mobile?($('pinned').offsetHeight+10)+'px':'';p.scrollIntoView({behavior:'smooth',block:'start'});p.classList.remove('flash');void p.offsetWidth;p.classList.add('flash')};
 
 /* ---------- панель ---------- */
 function renderEvents(){var list=EVENTS.map(function(e,i){return{e:e,i:i}}).filter(function(o){return !EMBED||o.e.real}),cur=EVENTS[ev],months=[],seen={};
@@ -977,7 +992,7 @@ function renderEvents(){var list=EVENTS.map(function(e,i){return{e:e,i:i}}).filt
 buildCrowd();renderEvents();paint()}});
   $('evNote').textContent=EVENTS[ev].live?'Яндекс Билеты, обновлено '+new Date(liveAt).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+' · сбор — при покупке':EMBED?'Свободные места показаны по снимку на 17 ноября и могли измениться. Точное наличие и цена — при покупке на Яндекс Афише.':EVENTS[ev].real?'Свободные места и цены — по Яндекс Билетам на этот сеанс (без сервисного сбора).':'Цены — по Яндекс Билетам; занятость на этот сеанс условная.'}
 function renderPanel(){
-  $('cats').innerHTML=prices.map(function(p){var n=0;P.forEach(function(q,i){if(q.pr===p&&isFree(i))n++});return '<div class="cat'+(priceOn[p]?'':' off')+'" data-p="'+p+'"><i style="background:'+priceCol[p]+'"></i><div class="nm">'+catName(p)+'<small>свободно '+n+'</small></div><div class="pr">'+fmt(p)+'</div></div>'}).join('');
+  $('cats').innerHTML=prices.map(function(p){var n=0;P.forEach(function(q,i){if(q.pr===p&&isFree(i))n++});return '<div class="cat'+(priceOn[p]?'':' off')+'" data-p="'+p+'"><i style="background:'+priceCol[p]+'"></i><div class="nm">'+catName(p)+'<small>свободно '+n+'</small></div><div class="pr">'+fmt(p)+'</div></div>'}).join('')+'<div class="busyKey"><i style="background:'+BUSY+'"></i>Серые — занято</div>';
   [].forEach.call(document.querySelectorAll('.cat'),function(el){el.onclick=function(){var p=+el.dataset.p;priceOn[p]=!priceOn[p];paint()}});
   $('myBox').classList.toggle('has',!!sel.length);$('myN').textContent=sel.length?'· '+sel.length+' из '+MAXSEL:'';freeLabel();$('mySeats').innerHTML=sel.length?sel.map(function(i){var q=P[i];return '<div class="my"><span>'+q.s+', ряд '+q.r+', место '+q.p+'<small>вход '+doorOf[i].n+' · '+fmt(q.pr)+'</small></span><button data-v="'+i+'" title="Вид из кресла">👁</button><button data-x="'+i+'" title="Убрать">×</button></div>'}).join(''):'<div class="note">Пока пусто: нажмите на кресло или подберите места.</div>';
   [].forEach.call(document.querySelectorAll('#mySeats [data-x]'),function(b){b.onclick=function(){toggleSel(+b.dataset.x)}});
@@ -994,7 +1009,7 @@ function catName(p){var g={},L={'Диваны, партер':'Диваны','П�
 function plural(n,a,b,c){var m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<10||h>=20)?b:c}
 setInterval(function(){if(EMBED||!holdEnd){$('hold').textContent='';return}var s=Math.max(0,Math.round((holdEnd-Date.now())/1000));if(!s){sel=[];holdEnd=0;last=-1;showRoute(-1);paint();toast('Время брони вышло, места освобождены');return}
   $('hold').textContent='Места удержаны '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},1000);
-$('note').innerHTML='Рассадка — по присланной схеме «Ёлки 2026». Секторы, ряды, номера мест и цены — по Яндекс Билетам («Голос Белого царства»), всего '+P.length+' мест. Цены без сервисного сбора. Ложи, которые на сеанс не продаются, показаны серым. Отделка — по фото и видео зала: светлое дерево, серо-голубые кресла, ложи со стеклом, деревянный купол, «корона» с фестонами, задник-дамаст с порталом выхода артистов (ферма с прожекторами, ламбрекен, красный занавес), подвесные колонки, белый барьер манежа со столбиками. Двери входов и выходов — у проходов между секторами, точное расположение и высоты рядов условные. Демо: деньги не списываются; в рабочем сервисе выбранные места передаются в билетную систему.';
+$('note').innerHTML='Рассадка — по присланной схеме «Ёлки 2026». Секторы, ряды, номера мест и цены — по Яндекс Билетам («Голос Белого царства»), всего '+P.length+' мест. Цены без сервисного сбора. Серые места заняты; секторы, где ничего не продаётся, не показаны. Отделка — по фото и видео зала: светлое дерево, серо-голубые кресла, ложи со стеклом, деревянный купол, «корона» с фестонами, задник-дамаст с порталом выхода артистов (ферма с прожекторами, ламбрекен, красный занавес), подвесные колонки, белый барьер манежа со столбиками. Двери входов и выходов — у проходов между секторами, точное расположение и высоты рядов условные. Демо: деньги не списываются; в рабочем сервисе выбранные места передаются в билетную систему.';
 
 /* ---------- оплата-демо ---------- */
 function openModal(h){$('mBody').innerHTML=h;$('modal').style.display='flex'}
@@ -1016,7 +1031,7 @@ function fakeQR(c,seed){var g=c.getContext('2d'),r=rng(seed),n=21,s=4;g.fillStyl
 var toastT=0;function toast(t){var el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(toastT);toastT=setTimeout(function(){el.style.display='none'},2600)}
 var paused=false;$('pauseBtn').onclick=function(){paused=!paused;this.classList.toggle('on',paused);this.textContent=paused?'▶':'⏸';this.title=paused?'Продолжить':'Пауза'};
 $('colBtn').onclick=function(){realCol=!realCol;this.classList.toggle('on',realCol);toast(realCol?'Цвета как в зале':'Цвета по ценам');paint()};
-function setCrowd(v){crowdOn=v;$('crowdBtn').classList.toggle('on',v);$('crowdBtn2').classList.toggle('on',v);bodies.visible=heads.visible=v}
+function setCrowd(v){crowdOn=v;updGone();$('crowdBtn').classList.toggle('on',v);$('crowdBtn2').classList.toggle('on',v);bodies.visible=heads.visible=v}
 $('crowdBtn').onclick=$('crowdBtn2').onclick=function(){setCrowd(!crowdOn)};
 // на телефоне зрители, шоу и эффекты видны только в 3D: из схемы сначала переходим туда
 $('fxBar').addEventListener('click',function(e){var b=e.target.closest('button');if(mobile&&mode==='map'&&b&&b.id!=='pickBtn')setMode('3d')},true);
@@ -1100,7 +1115,8 @@ $('fxBtn').onclick=function(){var m=$('fxMenu');m.style.display=m.style.display=
 [].forEach.call(document.querySelectorAll('#fxMenu [data-fx]'),function(b){b.onclick=function(){setFx(b.dataset.fx,b.dataset.fx==='confetti'?1:!FX[b.dataset.fx])}});
 [].forEach.call(document.querySelectorAll('#fxMenu [data-all]'),function(b){b.onclick=function(){Object.keys(FX).forEach(function(k){setFx(k,b.dataset.all==='1')})}});
 cv.addEventListener('pointerdown',function(){$('fxMenu').style.display='none'});
-function setShow(v){showOn=v;$('showBtn').classList.toggle('on',v);$('showBtn').textContent=v?'■ Остановить':'🎭 Выступление';if(v){setCrowd(true);if(!FX.beams)setFx('beams',1);if(paused)$('pauseBtn').click();if(outside&&!seatView){stopTour();overAuto=false;outside=false;goal={pos:clampPos(new T.Vector3(RC[0]-dirX*15,7,RC[1]-dirZ*15)),look:new T.Vector3(RC[0]+dirX*3,2.6,RC[1]+dirZ*3)}}toast('Условное выступление: зал заполнен зрителями')}else setFx('beams',0);buildCrowd()}
+var crowdBeforeShow=false;
+function setShow(v){if(v&&!showOn)crowdBeforeShow=crowdOn;showOn=v;$('showBtn').classList.toggle('on',v);$('showBtn').textContent=v?'■ Остановить':'🎭 Выступление';if(v){setCrowd(true);if(!FX.beams)setFx('beams',1);if(paused)$('pauseBtn').click();if(outside&&!seatView){stopTour();overAuto=false;outside=false;goal={pos:clampPos(new T.Vector3(RC[0]-dirX*15,7,RC[1]-dirZ*15)),look:new T.Vector3(RC[0]+dirX*3,2.6,RC[1]+dirZ*3)}}toast('Условное выступление: зал заполнен зрителями')}else{setFx('beams',0);setCrowd(crowdBeforeShow)}buildCrowd();updGone()}
 $('showBtn').onclick=function(){setShow(!showOn)};
 $('freeBtn').onclick=function(){freeOnly=!freeOnly;paint();var n=freeLabel();toast(freeOnly?'Свободных мест: '+n+' — они голубые, занятые погашены':'Снова цвета цен')};
 buildCrowd();renderEvents();setMode('mix');paint();loadLive();setInterval(loadLive,180000);
