@@ -544,7 +544,7 @@ var crowdU={uT:{value:0},uA:{value:0}};function liveCrowd(m){m.onBeforeCompile=f
 var figMat=liveCrowd(new T.MeshStandardMaterial({roughness:.8}));var bodies=new T.InstancedMesh(bodyGeo,figMat,P.length),heads=new T.InstancedMesh(headGeo,liveCrowd(new T.MeshStandardMaterial({color:0xffffff,roughness:.85})),P.length);
 bodies.setColorAt(0,new T.Color(1,1,1));heads.setColorAt(0,new T.Color(1,1,1));scene.add(bodies);scene.add(heads);var crowdOn=false,crowdIdx=[];
 var showOn=false;function buildCrowd(){crowdIdx=[];var r=rng(ev+5),cols=['#b4474a','#3f6fa8','#d9a441','#5c8a5a','#8a5a9c','#c9cdd6','#4a5568','#d27f9b','#2f7f86','#7a5a44'],skin=['#c99a78','#b98563','#d8ab88','#a8734f'];
-  P.forEach(function(q,i){var u=r();if(sold[i]===1||(showOn&&!q.u&&sel.indexOf(i)<0&&u<.88))crowdIdx.push(i)});bodies.count=heads.count=crowdIdx.length;
+  P.forEach(function(q,i){var u=r();if(!dead(i)&&(sold[i]===1||(showOn&&!q.u&&sel.indexOf(i)<0&&u<.88)))crowdIdx.push(i)});bodies.count=heads.count=crowdIdx.length;
   dm.scale.set(1,1,1);crowdIdx.forEach(function(i,k){var q=P[i];dm.position.set(q.x,q.sofa!=null?-.04:q.y,q.z);dm.rotation.set(0,q.f,0);dm.updateMatrix();bodies.setMatrixAt(k,dm.matrix);heads.setMatrixAt(k,dm.matrix);bodies.setColorAt(k,new T.Color(cols[Math.floor(r()*cols.length)]).convertSRGBToLinear());heads.setColorAt(k,new T.Color(skin[Math.floor(r()*skin.length)]).convertSRGBToLinear())});if(heads.instanceColor)heads.instanceColor.needsUpdate=true;
   bodies.instanceMatrix.needsUpdate=heads.instanceMatrix.needsUpdate=true;if(bodies.instanceColor)bodies.instanceColor.needsUpdate=true;bodies.visible=heads.visible=crowdOn}
 
@@ -762,7 +762,7 @@ function stepSelMarks(){if(!selG.children.length)return;var a=Math.sin(performan
 var goneKey='';
 var aliveFor=null,alive={};
 function dead(i){if(aliveFor!==sold){aliveFor=sold;alive={};for(var k=0;k<P.length;k++)if(sold[k]===0)alive[P[k].s]=1}return !alive[P[i].s]}
-function gone(i){return dead(i)&&!crowdOn&&!showOn}
+function gone(i){return dead(i)}   // секторы без продажи не возвращаются ни со зрителями, ни в выступлении
 function updGone(){var key='',i;for(i=0;i<P.length;i++)key+=gone(i)?'1':'0';if(key===goneKey)return;goneKey=key;
   for(i=0;i<P.length;i++){var q=P[i],off=key.charAt(i)==='1',chair=i<NCH,j=chair?i:i-NCH;
     // спрятанное уводим глубоко под пол: так оно не видно и не ловит нажатия
