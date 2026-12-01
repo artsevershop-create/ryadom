@@ -18,7 +18,27 @@ button{font:inherit;color:inherit}
 #c{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 #panel{width:380px;flex:none;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
 #panel.hide{display:none}
-#scroll{flex:1;overflow:auto;padding:14px 16px}
+#scroll{flex:1;overflow:auto;padding:4px 16px 14px;min-height:0}
+#pinned{flex:none;background:var(--panel);border-bottom:1px solid var(--line);padding:8px 16px 0}
+.myHd{font:700 11px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}.myHd span{color:#3ddc84}
+#myBox.has{background:#0f2417;border:1.5px solid #12e85c;border-radius:12px;padding:8px 10px 4px}#myBox.has .myHd{color:#8dffb9}
+#myBox.has #mySeats{max-height:min(168px,24vh);overflow:auto;overscroll-behavior:contain}
+#mySeats .note{margin:0 0 2px}#myBox .my{padding:3px 0;gap:6px;border-color:#ffffff14}#myBox .my:last-child{border:0}
+#myBox .my span{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;line-height:1.3}#myBox .my small{display:inline}
+#myBox .my button{min-width:30px;min-height:30px;flex:none}
+#tabs{display:flex;gap:4px;margin-top:6px}#tabs button{flex:1;background:none;border:0;border-bottom:3px solid transparent;color:var(--mute);font:700 14px var(--font-body);padding:9px 4px;cursor:pointer}
+@media (max-height:620px){#myBox.has #mySeats{max-height:66px!important}#pinned{padding-top:4px}#tabs button{padding:5px 4px;min-height:34px!important}}
+#tabs button.on{color:var(--fg);border-bottom-color:var(--accent)}
+.tab[hidden]{display:none}
+#events .mo{display:flex;gap:8px;align-items:flex-start;margin-bottom:5px}#events .mo>b{flex:none;width:30px;font-size:11.5px;color:var(--mute);padding-top:10px;text-transform:uppercase}
+#events .days{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:4px}
+#events button{border:1px solid var(--line);background:var(--panel-2);color:var(--fg);border-radius:9px;cursor:pointer;font-family:var(--font-body);min-width:0}
+#events button.on{background:var(--accent);border-color:var(--accent);color:#1c1405}
+#events button.day{height:36px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;font-weight:800;font-size:14px;padding:0}#events .day small{font-weight:500;font-size:10px;opacity:.75}
+#events .times{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 2px}#events .times button{height:36px;padding:0 14px;font-weight:800;font-size:14px}
+#events .evCap{font-size:13px;margin-top:6px}#events .evCap b{color:var(--fg)}#events .evCap span{color:var(--mute)}
+#tabPick h3{margin:8px 0 6px}#evNote{margin:2px 0 0}
+details{border-top:1px solid var(--line);padding:6px 0}details summary{cursor:pointer;font:700 12px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);padding:6px 0}
 .brand{font:600 17px var(--font-display);padding:14px 16px;border-bottom:1px solid var(--line)}
 .brand b{color:var(--accent)}
 h3{font:600 11px var(--font-body);letter-spacing:.09em;text-transform:uppercase;color:var(--mute);margin:16px 0 8px}
@@ -70,7 +90,7 @@ a.btn{color:var(--fg)}
 #mapFull svg{width:100%;height:calc(100% - 40px)}
 #mapFull .ft{font-size:12px;color:var(--mute)}
 svg.map{display:block;width:100%;height:auto;max-height:44vh;user-select:none}#mapFull svg.map{max-height:none}
-#events{max-height:330px;overflow:auto;padding-right:4px}
+#events{padding-right:2px}
 svg.map .sec{cursor:pointer;stroke:#ffffff55;stroke-width:.12}
 svg.map .sec.on{stroke:#fff;stroke-width:.35}
 svg.map .st{fill:#3a3d43;stroke:#6b6f78;stroke-width:.15}
@@ -129,7 +149,7 @@ svg.map text{font-family:var(--font-body);pointer-events:none}
 .tk{border:1px dashed #4a4656;border-radius:12px;padding:12px;display:flex;gap:12px;align-items:center;margin-bottom:10px}
 .tk canvas{background:#fff;border-radius:6px;flex:none}
 #loading{position:absolute;inset:0;display:grid;place-items:center;z-index:30;background:var(--bg);font:600 14px var(--font-display);color:var(--mute)}
-@media (max-width:820px){#events{max-height:260px}#app{flex-direction:column;height:auto;min-height:100%}#view{height:64vh;flex:none}#panel{width:auto;border-left:0;border-top:1px solid var(--line)}#scroll{overflow:visible}
+@media (max-width:820px){#app{flex-direction:column;height:auto;min-height:100%}#view{height:64vh;flex:none}#panel{width:auto;border-left:0;border-top:1px solid var(--line)}#scroll{overflow:visible}
   #mini{width:190px}#mapFull{inset:52px 56px 112px 8px}#mapFull .ft{display:none}.hg{grid-template-columns:1fr}#fs{display:none}}
 </style>
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -183,20 +203,27 @@ svg.map text{font-family:var(--font-body);pointer-events:none}
  <aside id="panel">
   <div class="brand">Волгоградский ТЮЗ <b>3D</b></div>
   <div id="rdCtaSlot" style="padding:10px 16px 0"></div>
-  <div id="scroll">
-   <div id="picker"><h3>★ Подобрать места рядом</h3>
+   <div id="pinned">
+    <div id="myBox"><div class="myHd">Мои места <span id="myN"></span></div><div id="mySeats"></div></div>
+    <div id="tabs" role="tablist"><button role="tab" data-tab="pick" class="on" aria-selected="true">Выбор мест</button><button role="tab" data-tab="hall" aria-selected="false">Зал и входы</button></div>
+   </div>
+   <div id="scroll">
+    <div class="tab" id="tabPick">
+    <h3>Дата и время</h3><div id="events"></div>
+    <div class="note" id="evNote"></div>
+    <div id="picker"><h3>★ Подобрать места рядом</h3>
     <div class="lb" style="margin-top:0">Сколько человек</div><div class="ch" id="pkN"></div>
     <div class="two"><div><div class="lb">Где</div><select id="pkZ" aria-label="Зона"><option value="">Весь зал</option><option value="p">Партер</option><option value="a">Амфитеатр</option></select></div><div><div class="lb">Цена за место</div><select id="pkB" aria-label="Цена за место"></select></div></div>
     <div class="lb">Что важнее</div><div class="ch" id="pkM"><button data-m="view" class="on">Лучший вид</button><button data-m="price">Дешевле</button></div>
     <button class="pickgo" id="bestBtn">★ Найти лучшие места</button><div id="pickRes"></div></div>
-   <h3>Афиша</h3><div id="events"></div>
-   <div class="note" id="evNote"></div>
-   <h3>Категории мест</h3><div id="cats"></div>
-   <h3>Мои места</h3><div id="mySeats"><div class="note">Нажмите на кресло в зале или на схеме.</div></div>
-   <h3>Входы и выходы</h3><div id="doors"></div>
-   <h3>Секторы зала</h3><div class="secs" id="secs"></div>
-   <h3>Об этой модели</h3><div class="note" id="note"></div>
-  </div>
+    <h3>Категории мест</h3><div id="cats"></div>
+    </div>
+    <div class="tab" id="tabHall" hidden>
+    <details open><summary>Входы и выходы</summary><div id="doors"></div></details>
+    <details><summary>Секторы</summary><div class="secs" id="secs"></div></details>
+    <details><summary>Об этой модели</summary><div class="note" id="note"></div></details>
+    </div>
+   </div>
   <div id="sum"><div class="l"><span id="cnt">Места не выбраны</span><span id="sTotal">0 ₽</span></div><div id="hold"></div><button class="btn pri" id="payBtn" disabled>Перейти к оплате</button></div>
  </aside>
 </div>
@@ -469,7 +496,7 @@ function drawMap(svg,full){var o='',vb=[-15,-5.6,30,42.6];svg.setAttribute('view
   svg.innerHTML=o}
 
 var mode='mix';
-function drawMaps(){if(mode==='mix')drawMap($('miniSvg'),false);if(mode==='map')drawMap($('fullSvg'),true)}
+function drawMaps(){if(mode==='mix')drawMap($('miniSvg'),true);if(mode==='map')drawMap($('fullSvg'),true)}
 function mapClick(e){var t=e.target.closest('[data-i],[data-s],[data-d]');if(!t)return;if(t.dataset.i!=null){toggleSel(+t.dataset.i);return}
   if(t.dataset.d){var d=DOORS[+t.dataset.d-1];setDoor(hlDoor===d?null:d);return}if(t.dataset.s)setSector(hlSec===t.dataset.s?null:t.dataset.s)}
 $('miniSvg').addEventListener('click',mapClick);$('fullSvg').addEventListener('click',mapClick);
@@ -588,17 +615,24 @@ function toView(){if(innerWidth<=820)window.scrollTo({top:0,behavior:'smooth'})}
 function usePick(o){var ids=o.ids.filter(isFree);if(ids.length!==o.ids.length){toast('Эти места уже заняты');findPlaces();return}sel=ids.slice();holdEnd=Date.now()+600000;last=ids[ids.length>>1];hlSec=null;hlDoor=null;exitSeat(true);stopTour();overAuto=false;outside=false;showRoute(last);paint();renderOpts();
   goal=nearGoal(P[last],underDeck(P[last])?5:8,underDeck(P[last])?1.7:isPar(P[last].s)?4.6:2.6);toast('Выбрано: '+o.s+', '+placesText(ids)+' · '+fmt(o.pr));toView()}
 $('bestBtn').onclick=function(){var r=findPlaces();if(r.length)usePick(r[0])};
-$('pickBtn').onclick=function(){$('panel').classList.remove('hide');resize();findPlaces();var p=$('picker');p.scrollIntoView({behavior:'smooth',block:'start'});p.classList.remove('flash');void p.offsetWidth;p.classList.add('flash')};
+function showTab(n){[].forEach.call(document.querySelectorAll('#tabs button'),function(b){var on=b.dataset.tab===n;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});$('tabPick').hidden=n!=='pick';$('tabHall').hidden=n!=='hall';if(!mobile)$('scroll').scrollTop=0}
+[].forEach.call(document.querySelectorAll('#tabs button'),function(b){b.onclick=function(){showTab(b.dataset.tab);if(mobile){var y=$('scroll').getBoundingClientRect().top+scrollY-$('pinned').offsetHeight;if(scrollY>y)scrollTo(0,y)}}});
+$('pickBtn').onclick=function(){showTab('pick');$('panel').classList.remove('hide');resize();findPlaces();var p=$('picker');p.style.scrollMarginTop=mobile?($('pinned').offsetHeight+10)+'px':'';p.scrollIntoView({behavior:'smooth',block:'start'});p.classList.remove('flash');void p.offsetWidth;p.classList.add('flash')};
 
 /* ---------- панель ---------- */
-function renderEvents(){$('events').innerHTML=EVENTS.map(function(e,i){return '<div class="ev'+(i===ev?' on':'')+'" data-e="'+i+'"><div class="t">'+e.n+'</div><div class="s">'+e.d+' · '+e.t+'</div><div class="s">свободно '+e.free+' · '+fmt(e.prices[0])+' – '+fmt(e.prices[e.prices.length-1])+'</div></div>'}).join('');
-  [].forEach.call(document.querySelectorAll('.ev'),function(el){el.onclick=function(){setEvent(+el.dataset.e)}});
+function renderEvents(){var cur=EVENTS[ev],months=[],seen={};
+  EVENTS.forEach(function(e,i){var w=e.d.split(' '),m=w[1].replace(',',''),k=w[0]+' '+m;if(seen[k])return;seen[k]=1;var g=months.filter(function(x){return x.m===m})[0];if(!g){g={m:m,days:[]};months.push(g)}g.days.push({k:k,n:w[0],w:w[w.length-1],i:i})});
+  var ck=cur.d.split(' ')[0]+' '+cur.d.split(' ')[1].replace(',','');
+  $('events').innerHTML=months.map(function(g){return '<div class="mo"><b>'+g.m.slice(0,3)+'</b><div class="days">'+g.days.map(function(x){var on=x.k===ck;return '<button class="day'+(on?' on':'')+'" data-e="'+(on?ev:x.i)+'" aria-pressed="'+on+'" aria-label="'+x.k+'">'+x.n+'<small>'+x.w+'</small></button>'}).join('')+'</div></div>'}).join('')+
+    '<div class="times">'+EVENTS.map(function(e,i){return{e:e,i:i}}).filter(function(o){return o.e.d===cur.d}).map(function(o){return '<button class="time'+(o.i===ev?' on':'')+'" data-e="'+o.i+'" aria-pressed="'+(o.i===ev)+'" title="'+o.e.n+'">'+o.e.t+'</button>'}).join('')+'</div>'+
+    '<div class="evCap"><b>'+cur.n+'</b> <span>· '+cur.d+', '+cur.t+' · свободно '+cur.free+' · '+fmt(cur.prices[0])+(cur.prices.length>1?' – '+fmt(cur.prices[cur.prices.length-1]):'')+'</span></div>';
+  [].forEach.call(document.querySelectorAll('#events button'),function(el){el.onclick=function(){if(+el.dataset.e!==ev)setEvent(+el.dataset.e)}});
   $('evNote').textContent='Свободные места и цены — из Quick Tickets, снимок на '+D.snapshot+'. Сам снимок не обновляется.'}
 
 function renderPanel(){var e=EVENTS[ev];
   $('cats').innerHTML=prices.map(function(p){var n=0;P.forEach(function(q,i){if(q.pr===p&&isFree(i))n++});return '<div class="cat'+(priceOn[p]?'':' off')+'" data-p="'+p+'"><i style="background:'+priceCol[p]+'"></i><div class="nm">'+catName(p)+'<small>свободно '+n+'</small></div><div class="pr">'+fmt(p)+'</div></div>'}).join('');
   [].forEach.call(document.querySelectorAll('.cat'),function(el){el.onclick=function(){var p=+el.dataset.p;priceOn[p]=!priceOn[p];paint()}});
-  $('mySeats').innerHTML=sel.length?sel.map(function(i){var q=P[i];return '<div class="my"><span>'+label(q)+'<small>вход '+doorOf[i].n+' · '+status(i)+'</small></span><button data-v="'+i+'" title="Вид из кресла">👁</button><button data-x="'+i+'" title="Убрать">×</button></div>'}).join(''):'<div class="note">'+'Нажмите на кресло в зале или на схеме.</div>';
+  $('myBox').classList.toggle('has',!!sel.length);$('myN').textContent=sel.length?'· '+sel.length:'';$('mySeats').innerHTML=sel.length?sel.map(function(i){var q=P[i];return '<div class="my"><span>'+label(q)+'<small>вход '+doorOf[i].n+' · '+status(i)+'</small></span><button data-v="'+i+'" title="Вид из кресла">👁</button><button data-x="'+i+'" title="Убрать">×</button></div>'}).join(''):'<div class="note">Пока пусто: нажмите на кресло или подберите места.</div>';
   [].forEach.call(document.querySelectorAll('#mySeats [data-x]'),function(b){b.onclick=function(){toggleSel(+b.dataset.x)}});
   [].forEach.call(document.querySelectorAll('#mySeats [data-v]'),function(b){b.onclick=function(){fromSeat(+b.dataset.v)}});
   $('doors').innerHTML=DOORS.map(function(d){var n=0;doorOf.forEach(function(x){if(x===d)n++});return '<div class="door'+(hlDoor===d?' on':'')+'" data-d="'+d.n+'"><b>'+d.n+'</b><span>'+d.name+'</span><small>'+n+' мест</small></div>'}).join('');
