@@ -698,6 +698,7 @@ footer a{color:inherit}
 .nv:hover .sub,.nv:focus-within .sub{display:grid}
 .nv .sub a{padding:10px 12px;border-radius:8px}
 .nv .sub a:hover,.nv .sub a:focus-visible{background:rgba(255,255,255,.07);color:var(--stage-ink)}
+.nav a .ext{font-style:normal;font-size:.8em;margin-left:4px;opacity:.7}
 .nsep{width:1px;height:18px;background:var(--stage-line);align-self:center;margin:0 8px}
 @media (max-width:1180px){.nav{font-size:14px}.nav a{padding:8px 7px}}
 @media (max-width:1000px){.nv{display:contents}.nv .sub,.nv .cv,.nsep{display:none!important}}
