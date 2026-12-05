@@ -316,6 +316,9 @@ button:active{transform:scale(.97)}
 
 /* «Вид из кресла»: мягкое затемнение краёв */
 #view.seatOn::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:3;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(4,6,16,.55) 100%)}
+
+/* toast: плашка, не окно */
+@media (max-width:820px),(max-height:500px){#toast{top:auto!important;height:auto!important;white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis}}
 </style>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="/img/mark.svg">
@@ -797,6 +800,13 @@ function updGone(){var key='',i;for(i=0;i<P.length;i++)key+=gone(i)?'1':'0';if(k
     if(chair){seatsM.setMatrixAt(j,dm.matrix);backsM.setMatrixAt(j,dm.matrix);frames.setMatrixAt(j,dm.matrix);hitM.setMatrixAt(j,dm.matrix)}else cushM.setMatrixAt(j,dm.matrix)}
   dm.scale.set(1,1,1);[seatsM,backsM,frames,hitM,cushM].forEach(function(m){m.instanceMatrix.needsUpdate=true});
   SOFAG.forEach(function(g,k){g.visible=P.some(function(q,i){return q.sofa===k&&!gone(i)})})}
+// помосты на месте номеров, которых нет в схеме кассы
+var gapG=new T.Group(),GAPN=0;scene.add(gapG);(function(){var rows={},mat=cmat('#4a5372'),edge=new T.LineBasicMaterial({color:0x8a94b8});P.forEach(function(q,i){var k=q.s+'|'+q.r;(rows[k]=rows[k]||[]).push(i)});
+  Object.keys(rows).forEach(function(k){var a=rows[k].sort(function(x,y){return P[x].p-P[y].p}),d=[];for(var j=1;j<a.length;j++)if(P[a[j]].p-P[a[j-1]].p===1)d.push(Math.hypot(P[a[j]].x-P[a[j-1]].x,P[a[j]].z-P[a[j-1]].z));if(!d.length)return;d.sort(function(x,y){return x-y});var pitch=d[d.length>>1];
+    for(var j=1;j<a.length;j++){var A=P[a[j-1]],B=P[a[j]];if(B.p-A.p<2)continue;var dx=B.x-A.x,dz=B.z-A.z,L=Math.hypot(dx,dz);if(L<pitch*1.6)continue;
+      var len=L-pitch*.9,g=new T.BoxGeometry(len,.12,.78),m=new T.Mesh(g,mat);m.position.set((A.x+B.x)/2,(A.y+B.y)/2+.06,(A.z+B.z)/2);m.rotation.y=-Math.atan2(dz,dx);m.userData.gap={s:A.s,r:A.r,a:A.p+1,b:B.p-1};
+      var e=new T.LineSegments(new T.EdgesGeometry(g),edge);m.add(e);gapG.add(m);GAPN++}})})();
+function gapHit(){var h=ray.intersectObject(gapG,true)[0];if(!h)return null;var o=h.object;while(o&&!o.userData.gap)o=o.parent;return o?o.userData.gap:null}
 var hovSec=null,GLOW=new T.Color(1,1,1);function setHov(s){if(s===hovSec)return;hovSec=s;paint()}
 function paint(){updGone();updSelMarks();for(var i=0;i<P.length;i++){tmpC.set(colorOf(i)).convertSRGBToLinear();if(dimmed(i)&&sel.indexOf(i)<0)tmpC.multiplyScalar(.22);
   if(hovSec&&sel.indexOf(i)<0){if(P[i].s===hovSec)tmpC.lerp(GLOW,.55);else tmpC.multiplyScalar(.32)}
@@ -959,7 +969,7 @@ function status(i){return sold[i]?'продано':fmt(P[i].pr)}
 function showTip(i,e){var q=P[i],r=view.getBoundingClientRect();tip.innerHTML='<b>'+label(q)+'</b><br>'+status(i)+' · вход '+doorOf[i].n+(isFree(i)?'<br><span style="color:#8dffb9">'+(sel.indexOf(i)>=0?'Выбрано · клик, чтобы снять':mode!=='map'&&farPick(i)?'Клик — показать '+(/^[34]/.test(q.s)?'ложу':'сектор')+' целиком':mode!=='map'&&seatTiny(i)?'Клик — приблизить место':'Клик, чтобы выбрать')+'</span>':'');tip.style.left=Math.min(e.clientX-r.left+14,r.width-220)+'px';tip.style.top=(e.clientY-r.top+14)+'px';tip.style.display='block'}
 var hovE=null,hovQ=false;function hover(e){if(seatView||drag){tip.style.display='none';return}hovE={clientX:e.clientX,clientY:e.clientY};if(hovQ)return;hovQ=true;requestAnimationFrame(function(){hovQ=false;if(hovE&&!drag)hover2(hovE)})}
 function secInfo(s){var c=SECS[s],fr=c.idx.filter(isFree),mn=fr.length?Math.min.apply(null,fr.map(function(i){return P[i].pr})):0;return '<b>'+(/^[34]/.test(s)?'Ложа ':'Сектор ')+s+'</b><br>'+(fr.length?'свободно '+fr.length+' · от '+fmt(mn):'свободных мест нет')}
-function hover2(e){var h=hit(e);if(h==null){tip.style.display='none';if(!focusSec)setHov(null);return}if(!focusSec)setHov(mode!=='map'&&farPick(h)?P[h].s:null);
+function hover2(e){var h=hit(e);if(h==null){var gp=gapHit();if(gp){var r0=view.getBoundingClientRect();tip.innerHTML='<b>'+(/^[34]/.test(gp.s)?'Ложа ':'Сектор ')+gp.s+', ряд '+gp.r+'</b><br>Места '+gp.a+(gp.b>gp.a?'–'+gp.b:'')+' не продаются<br><span style="color:#9aa3c0">в схеме кассы их нет</span>';tip.style.left=Math.min(e.clientX-r0.left+14,r0.width-220)+'px';tip.style.top=(e.clientY-r0.top+14)+'px';tip.style.display='block';return}tip.style.display='none';if(!focusSec)setHov(null);return}if(!focusSec)setHov(mode!=='map'&&farPick(h)?P[h].s:null);
   if(mode!=='map'&&farPick(h)){var r=view.getBoundingClientRect();tip.innerHTML=secInfo(P[h].s)+'<br><span style="color:#8dffb9">Клик — показать '+(/^[34]/.test(P[h].s)?'ложу':'сектор')+' целиком</span>';tip.style.left=Math.min(e.clientX-r.left+14,r.width-220)+'px';tip.style.top=(e.clientY-r.top+14)+'px';tip.style.display='block';return}showTip(h,e)}
 
 var NEAR=14,lastPick={i:-1,t:0},focusSec=null,hlPrice=null,orbit=false;
@@ -976,7 +986,7 @@ function secFrame(s,k){var ids=SECS[s].idx,ex=[],box=/^[34]/.test(s);if(box)ids.
 // место на экране мельче этого — второй клик сначала приближает к нему (на телефоне палец крупнее)
 function seatPx(i){var q=P[i],d=cur.pos.distanceTo(new T.Vector3(q.x,SEATY(q),q.z));return .5/d*view.clientHeight/(2*Math.tan(cam.fov*Math.PI/360))}
 function seatTiny(i){return !seatView&&seatPx(i)<(mobile?16:9)}
-function flySector(s,quiet,k){exitSeat(true);stopTour();overAuto=false;orbit=false;setExterior(false);focusSec=s;hovSec=null;setHov(s);goal=secFrame(s,k);[].forEach.call(document.querySelectorAll('#dock [data-p],#fxBar [data-p]'),function(b){b.classList.remove('on')});if(!quiet)toast((/^[34]/.test(s)?'Ложа ':'Сектор ')+s+' целиком: нажмите на место')}
+function flySector(s,quiet,k){exitSeat(true);stopTour();overAuto=false;orbit=false;setExterior(false);focusSec=s;hovSec=null;setHov(s);goal=secFrame(s,k);[].forEach.call(document.querySelectorAll('#dock [data-p],#fxBar [data-p]'),function(b){b.classList.remove('on')});if(!quiet)toast((/^[34]/.test(s)?'Ложа ':'Сектор ')+s+(mobile?' · нажмите на место':' целиком: нажмите на место'))}
 function setCat(p){hlPrice=hlPrice===p?null:p;hlSec=null;hlDoor=null;paint();if(hlPrice==null){preset('over');return}exitSeat(true);stopTour();overAuto=false;orbit=false;setExterior(false);focusSec=null;
   var ids=[];P.forEach(function(q,i){if(q.pr===hlPrice&&isFree(i))ids.push(i)});goal=frameSeats(ids);[].forEach.call(document.querySelectorAll('#dock [data-p],#fxBar [data-p]'),function(b){b.classList.remove('on')});
   if([].some.call($('pkB').options,function(o){return +o.value===hlPrice}))$('pkB').value=hlPrice;   // подбор — до этой цены
@@ -1097,7 +1107,7 @@ function fakeQR(c,seed){var g=c.getContext('2d'),r=rng(seed),n=21,s=4;g.fillStyl
   for(var y=0;y<n;y++)for(var x=0;x<n;x++){var f=(x<7&&y<7)||(x>13&&y<7)||(x<7&&y>13);if(f){var cx=x%14,cy=y%14;if(cx>6)cx-=14;if(cy>6)cy-=14;var e=Math.max(Math.abs((x>13?x-14:x)-3),Math.abs((y>13?y-14:y)-3));if(e===3||e<=1)g.fillRect(x*s,y*s,s,s)}else if(r()<.48)g.fillRect(x*s,y*s,s,s)}}
 
 /* ---------- инструменты ---------- */
-var toastT=0;function toast(t){var el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(toastT);toastT=setTimeout(function(){el.style.display='none'},2600)}
+var toastT=0;function toast(t){var el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(toastT);toastT=setTimeout(function(){el.style.display='none'},mobile?1800:2600)}
 var paused=false;$('pauseBtn').onclick=function(){paused=!paused;this.classList.toggle('on',paused);this.textContent=paused?'▶':'⏸';this.title=paused?'Продолжить':'Пауза'};
 $('colBtn').onclick=function(){realCol=!realCol;this.classList.toggle('on',realCol);toast(realCol?'Цвета как в зале':'Цвета по ценам');paint()};
 function setCrowd(v){crowdOn=v;updGone();$('crowdBtn').classList.toggle('on',v);$('crowdBtn2').classList.toggle('on',v);bodies.visible=heads.visible=v}
