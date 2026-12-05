@@ -264,7 +264,7 @@ button:active{transform:scale(.97)}
 #fxBar .sep{display:none}#fxBar #seatBtn{border-color:var(--accent);color:#ff8a96}
 /* телефон: одна тонкая лента кнопок с прокруткой, зал без пустого поля, «Купить» всегда внизу экрана */
 @media (max-width:820px){
-  #view{height:min(calc(100vw * 1.12 + 70px),76vh)!important;height:min(calc(100vw * 1.12 + 70px),76dvh)!important}
+  #view{height:min(calc(100vw * .98 + 64px),72vh)!important;height:min(calc(100vw * .98 + 64px),72dvh)!important}
   #mini{width:min(31vw,124px)!important}#mini.big{width:calc(100% - 52px)!important}#miniSvg{max-height:18vh!important}#mini.big #miniSvg{height:30vh!important;max-height:30vh!important}
   #dock{display:none!important}
   #fxBar{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;left:6px!important;right:6px!important;bottom:6px!important;gap:6px!important;padding:0 2px!important;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
@@ -278,6 +278,36 @@ button:active{transform:scale(.97)}
   body.hasSel #app{padding-bottom:70px}
   .myHd,h3,#mini .hd,.note,small,.adIt small,.cat .nm small,#evNote,.busyKey,#tabs button{font-size:12px!important}#tabs button{font-size:14px!important}
   #picker{padding:8px 10px}#picker .lb{margin:4px 0 2px!important}#events .mo>b{font-size:12px!important}
+}
+
+/* «Схема»: окошко крупнее, 3D не закрыто */
+#mini.win,#mini.win.big{width:min(520px,44%)!important}#mini.win #miniSvg{max-height:56vh!important;height:auto!important}
+@media (max-width:820px){#mini.win,#mini.win.big{width:min(196px,52%)!important}#mini.win #miniSvg{max-height:32vh!important;height:auto!important}}
+@media (max-width:820px) and (orientation:portrait){#vm button{min-height:36px!important}#tools button{width:36px!important;height:36px!important}#mini .hd button{min-width:36px!important;height:36px!important}#mbar.on .btn{height:44px!important;min-height:44px!important;padding:0 20px!important}}
+/* телефон лёжа: зал на весь экран, ничего его не перекрывает */
+@media (max-height:500px) and (orientation:landscape){
+  #app{flex-direction:row!important;height:100vh!important;height:100dvh!important;min-height:0!important}body.hasSel #app{padding-bottom:0!important}
+  #view{height:100vh!important;height:100dvh!important;flex:1 1 auto!important;min-width:0}
+  #panel{width:min(296px,38vw)!important;flex:none!important;border-left:1px solid var(--line)!important;border-top:0!important;max-height:100dvh}#panel.hide{display:none!important}
+  #scroll{overflow:auto!important}#pinned{position:static!important;box-shadow:none!important;padding:6px 12px 0!important}.brand{display:none!important}#rdCtaSlot{padding:6px 12px 0!important}
+  #sum{padding:6px 12px!important;gap:4px!important}#sum .btn{min-height:38px}#tabs button{min-height:36px!important;padding:6px 4px!important;font-size:13px!important}
+  #vm{top:6px!important;left:6px!important;padding:2px!important}#vm button{min-height:36px!important;padding:4px 11px!important;font-size:13px!important;min-width:0!important}
+  #fs{display:grid!important;place-items:center;right:48px!important;top:6px!important;width:36px;height:36px;padding:0!important;font-size:17px!important}
+  #tools{top:6px!important;right:6px!important;gap:4px!important}#tools button{width:36px!important;height:36px!important;font-size:15px!important;min-height:0!important}
+  #tourBtn,#pauseBtn,#colBtn,#hqBtn,#crowdBtn{display:none!important}#panelToggle{display:grid!important}#dock{display:none!important}
+  #fxBar,#view.mapOn #fxBar{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;left:6px!important;right:48px!important;bottom:6px!important;gap:6px!important;padding:0!important;scrollbar-width:none}
+  #fxBar::-webkit-scrollbar{display:none}#fxBar>*{flex:0 0 auto!important}
+  #fxBar button{height:36px!important;min-height:36px!important;padding:0 10px!important;font-size:12.5px!important;border-radius:10px!important;box-shadow:none!important;white-space:nowrap!important}
+  #fxBar button i,#fxBar button span{display:inline!important;font-size:12.5px!important;line-height:36px!important}#fxBar button i{margin-right:4px}
+  #fxBar .sep{display:block!important;flex:0 0 1px!important;width:1px;height:22px;align-self:center;background:#ffffff33}
+  #mini{top:48px!important;left:6px!important;width:140px!important;padding:4px!important}#miniSvg{max-height:34vh!important}#mini .ft{display:none!important}#mini .hd{font-size:12px!important;margin-bottom:2px!important}#mini .hd button{width:36px!important;height:36px!important}
+  #mini.big{width:min(260px,34vw)!important}#mini.win,#mini.win.big{width:min(48vh,40vw)!important}#mini.win #miniSvg{max-height:45vh!important;height:auto!important}
+  #floatSel{display:none!important}
+  #mbar.on,#view.mapOn #mbar.on{display:none!important}
+  #view.pHid #mbar.on,#view.pHid.mapOn #mbar.on{display:flex!important;position:absolute!important;left:auto!important;right:48px!important;top:auto!important;bottom:48px!important;transform:none!important;z-index:7!important;align-items:center;gap:12px;padding:4px 4px 4px 14px!important;border-radius:12px;background:#0a1024e6;border:1px solid #ffffff22;font:700 13px var(--font-body);font-variant-numeric:tabular-nums;white-space:nowrap;width:auto!important;box-shadow:0 6px 18px #0009}
+  #view.pHid #mbar .btn{height:36px!important;min-height:36px!important;padding:0 16px!important}
+  #fxMenu,#view.hasSel #fxMenu{bottom:48px!important}#showCtl,#view.hasSel #showCtl{bottom:48px!important;right:48px!important}#tourBar{bottom:48px!important}#toast{top:auto!important;bottom:92px!important}
+  #seatCtl{top:48px!important;padding:4px 8px!important}#seatCtl label{margin:2px 6px 0!important}
 }
 </style>
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -295,7 +325,7 @@ button:active{transform:scale(.97)}
   <canvas id="c"></canvas>
   <div id="loading">Строим зал…</div>
   <div id="vm" class="glass"><button data-m="3d">3D</button><button data-m="mix" class="on">3D + схема</button><button data-m="map">Схема</button></div>
-  <div id="mini" class="glass"><div class="hd">Схема зала <span class="hb"><button id="miniAll" hidden>Весь зал</button><button id="miniBig" title="Схема крупнее" aria-label="Схема крупнее">⤢</button><button id="miniX" title="Свернуть">–</button></span></div><svg class="map" id="miniSvg"></svg><div class="ft">Нажмите на зал — приблизится и покажет номера. Колесо или два пальца — масштаб.</div></div>
+  <div id="mini" class="glass"><div class="hd">Схема зала <span class="hb"><button id="miniAll" hidden>Весь зал</button><button id="miniBig" title="Схема крупнее" aria-label="Схема крупнее">⤢</button><button id="miniX" title="Свернуть">–</button></span></div><svg class="map" id="miniSvg"></svg><div class="ft">Нажмите на сектор — 3D покажет его. Колесо или два пальца — масштаб.</div></div>
   <div id="mapFull" class="glass"><div class="hd">Схема: нажмите на сектор, место или вход</div><button id="mapBack" class="btn" hidden>← Весь зал</button><div id="mapWrap"><svg class="map" id="fullSvg"></svg></div><div class="ft">Зелёные метки — входы: 1–14 за 18-м рядом под ложами, 15–28 наверху верхнего яруса, 29–30 — коридоры лож; места и номера входов условные. Серые места проданы.</div></div>
   <button id="fs" class="glass">⛶ На весь экран</button>
   <div id="tools">
@@ -415,7 +445,7 @@ var EVENT_URL='https://tickets.cska-hockey.ru/event/?id=1440';   // касса �
 var MAXSEL=8;
 var T=THREE,$=function(id){return document.getElementById(id)};
 var cv=$('c'),view=$('view');
-var mobile=matchMedia('(max-width:820px)').matches;
+var land=matchMedia('(max-height:500px) and (orientation:landscape)').matches,mobile=land||matchMedia('(max-width:820px)').matches;   // телефон лёжа — тоже телефон
 var R=new T.WebGLRenderer({canvas:cv,antialias:!mobile});R.setPixelRatio(Math.min(devicePixelRatio,mobile?1.5:2));
 R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.7;
 var BG=0x0a1024,scene=new T.Scene();scene.background=new T.Color(BG);scene.fog=new T.Fog(0x2c355a,260,mobile?900:1300);scene.background=new T.Color(0x2c355a);   // сумерки: цвет тумана = низ неба
@@ -593,7 +623,7 @@ function drawCube(){CUBEF.forEach(function(f,i){var g=f.cv.getContext('2d'),w=f.
 var score=[0,0];
 
 /* ---------- снаружи: здание по контуру OpenStreetMap, местность вокруг (© участники OpenStreetMap), небо.
-   Стены фасада видны только в ракурсе «Снаружи»; в остальных ракурсах они развёрнуты внутрь (BackSide) и не закрывают зал. Внешний вид фасада условный ---------- */
+   Стены фасада видны только в ракурсе «Снаружи»; в остальных ракурсах они развёрнуты внутрь (BackSide) и не закрывают зал. Фасад по фото Commons (cska-ref/exterior); тыльная стена и высота 36 м — условно ---------- */
 var exterior=false,OSM=D.osm,terrain=new T.Group();scene.add(terrain);
 function ptsOf(a){var o=[];for(var i=0;i<a.length;i+=2)o.push([a[i],a[i+1]]);return o}
 function cenOf(Q){return Q.reduce(function(m,p){return[m[0]+p[0]/Q.length,m[1]+p[1]/Q.length]},[0,0])}
@@ -621,27 +651,50 @@ var sky=new T.Mesh(new T.SphereGeometry(3000,32,16),new T.ShaderMaterial({side:T
 sky.renderOrder=999;scene.add(sky);   // небо — последним: проверка глубины отбрасывает закрытое залом (иначе −10 кадров/с)
 // оболочка здания: контур OSM (у зала раздвинут под условную чашу), высота 36 м — условно
 var FH=36,SH=ptsOf(OSM.shell),SHC=cenOf(SH);
-var facadeTex=canvasTex(1024,512,function(g,w,h){g.fillStyle='#262c3a';g.fillRect(0,0,w,h);for(var x=0;x<w;x+=16){var k=(Math.sin(x*.05)+1)/2;g.fillStyle='rgba(120,150,195,'+(.18+.32*k)+')';g.fillRect(x+3,h*.12,10,h*.8)}
-  g.fillStyle='#c8102e';g.fillRect(0,h*.05,w,h*.035);g.fillStyle='#3a4256';g.fillRect(0,h*.93,w,h*.07);g.fillStyle='rgba(255,255,255,.14)';for(var y=h*.2;y<h*.9;y+=h*.14)g.fillRect(0,y,w,2)});
-facadeTex.wrapS=T.RepeatWrapping;
-var shellMat=new T.MeshLambertMaterial({map:facadeTex,side:T.BackSide}),GS=new Geo();
-for(var i=0;i<SH.length;i++){var a=SH[i],b=SH[(i+1)%SH.length],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz),mx=(a[0]+b[0])/2-SHC[0],mz=(a[1]+b[1])/2-SHC[1];if(L<.1)continue;if(-dz*mx+dx*mz<0){var t=a;a=b;b=t}
-  GS.q([a[0],0,a[1]],[b[0],0,b[1]],[b[0],FH,b[1]],[a[0],FH,a[1]],[[0,0],[L/24,0],[L/24,1],[0,1]])}
-var shellWalls=GS.mesh(shellMat);
+// стекло: синий витраж с сеткой и белыми «росчерками», серые решётки; низ — тёмное остекление первого этажа
+var glassTex=canvasTex(1024,768,function(g,w,h){var gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#3d6fb0');gr.addColorStop(.6,'#2a5592');gr.addColorStop(1,'#1d3e70');g.fillStyle=gr;g.fillRect(0,0,w,h);
+  g.strokeStyle='rgba(15,30,55,.55)';g.lineWidth=2;for(var x=0;x<=w;x+=32){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}for(var y=0;y<=h;y+=48){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}
+  var r=rng(77);g.strokeStyle='rgba(235,242,255,.75)';g.lineWidth=5;for(var k=0;k<14;k++){var x0=r()*w*1.4-w*.2,x1=x0+(r()-.5)*w*1.2;g.beginPath();g.moveTo(x0,h*.02);g.lineTo(x1,h*.76);g.stroke()}
+  g.fillStyle='#6d737e';g.fillRect(w*.16,h*.12,w*.3,h*.07);g.fillRect(w*.6,h*.12,w*.3,h*.07);
+  g.fillStyle='#141a26';g.fillRect(0,h*.78,w,h*.22);g.fillStyle='rgba(255,226,170,.55)';for(var x2=10;x2<w;x2+=40)g.fillRect(x2,h*.84,22,h*.12)});
+// панели: светло-серый металл, швы, решётки вентиляции, маленькие окна; низ — тёмное остекление
+var panelTex=canvasTex(1024,768,function(g,w,h){g.fillStyle='#b4b9c1';g.fillRect(0,0,w,h);g.strokeStyle='rgba(60,66,78,.35)';g.lineWidth=2;
+  for(var y=0;y<h*.8;y+=26){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}for(var x=0;x<=w;x+=128){g.beginPath();g.moveTo(x,0);g.lineTo(x,h*.8);g.stroke()}
+  g.fillStyle='#6b717c';g.fillRect(w*.08,h*.22,w*.2,h*.06);g.fillStyle='#7a808b';[[.72,.3],[.86,.3],[.72,.45],[.86,.45]].forEach(function(p){g.fillRect(w*p[0],h*p[1],18,18)});
+  g.fillStyle='#1a1f2b';g.fillRect(0,h*.8,w,h*.2)});
+glassTex.wrapS=panelTex.wrapS=T.RepeatWrapping;
+var shellMat=new T.MeshLambertMaterial({map:glassTex,side:T.BackSide}),panelMat=new T.MeshLambertMaterial({map:panelTex,side:T.BackSide}),GS=new Geo(),GP=new Geo(),entW=null,ttkW=null;
+for(var i=0;i<SH.length;i++){var a=SH[i],b=SH[(i+1)%SH.length],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz),mx=(a[0]+b[0])/2-SHC[0],mz=(a[1]+b[1])/2-SHC[1];if(L<.1)continue;if(-dz*mx+dx*mz<0){var t=a;a=b;b=t;dx=-dx;dz=-dz}
+  var nx=-dz/L,nz=dx/L,glass=nz>.7||nx<-.7,w={a:a,b:b,L:L,nx:nx,nz:nz};   // наружная нормаль; к площади (+Z) и дальний торец — стекло, к ТТК (+X) и тыл — панели
+  if(nz>.7&&(!entW||L>entW.L))entW=w;if(nx>.7&&(!ttkW||L>ttkW.L))ttkW=w;
+  (glass?GS:GP).q([a[0],0,a[1]],[b[0],0,b[1]],[b[0],FH,b[1]],[a[0],FH,a[1]],[[0,0],[L/(glass?40:32),0],[L/(glass?40:32),1],[0,1]])}
+var shellWalls=GS.mesh(shellMat),panelWalls=GP.mesh(panelMat);
 function roofOf(Q,y,mat){var sh=new T.Shape();Q.forEach(function(p,i){i?sh.lineTo(p[0],-p[1]):sh.moveTo(p[0],-p[1])});var g=new T.ShapeGeometry(sh);g.rotateX(-Math.PI/2);var m=new T.Mesh(g,mat);m.position.y=y;scene.add(m);return m}
 var roofM=cmat('#8f96a3'),shellRoof=roofOf(SH,FH,roofM);shellRoof.visible=false;
-var annexRoof=OSM.annex.length>4?roofOf(ptsOf(OSM.annex),FH-.05,roofM):null;   // крыша над малыми аренами — всегда
-// вывески «ЦСКА АРЕНА» — со стороны входной группы и ТТК; входная группа — стеклянный павильон у 501–503 (условно)
-function signT(){return canvasTex(1024,160,function(g,w,h){g.clearRect(0,0,w,h);g.fillStyle='#c8102e';g.beginPath();for(var i=0;i<10;i++){var a=-Math.PI/2+i*Math.PI/5,r=i%2?26:64;g.lineTo(90+Math.cos(a)*r,84+Math.sin(a)*r)}g.closePath();g.fill();
-  g.fillStyle='#ffffff';g.font='900 112px Onest,system-ui,sans-serif';g.textBaseline='middle';g.fillText('ЦСКА АРЕНА',180,86)})}
-var maxZ=Math.max.apply(null,SH.map(function(p){return p[1]})),maxX=Math.max.apply(null,SH.map(function(p){return p[0]})),SIGNS=[];
-[[0,maxZ+.4,0],[maxX+.4,0,Math.PI/2]].forEach(function(o){var m=new T.Mesh(new T.PlaneGeometry(40,6.25),new T.MeshBasicMaterial({map:signT(),transparent:true,toneMapped:false}));m.position.set(o[0],FH-6,o[1]);m.rotation.y=o[2];m.visible=false;scene.add(m);SIGNS.push(m)});
-(function(){var gl=new T.Mesh(new T.BoxGeometry(44,7,7),new T.MeshStandardMaterial({color:0x9cc4ff,transparent:true,opacity:.35,roughness:.1,metalness:.3}));gl.position.set(0,3.5,maxZ+3.5);scene.add(gl);
-  var cp=new T.Mesh(new T.BoxGeometry(50,.5,11),cmat('#d7dbe2'));cp.position.set(0,7.25,maxZ+4.5);scene.add(cp);
-  var pl=new T.Mesh(new T.PlaneGeometry(130,34),cmat('#7c818c'));pl.rotation.x=-Math.PI/2;pl.position.set(0,.07,maxZ+17);scene.add(pl);
-  [gl,cp,pl].forEach(function(m){m.visible=false;SIGNS.push(m)})})();
-if(annexRoof){annexRoof.visible=false;SIGNS.push(annexRoof)}   // светлые павильон, площадь и крыша малых арен из зала видны белыми плитами — только в «Снаружи»
-function setExterior(v){if(exterior===v)return;exterior=v;shellMat.side=v?T.FrontSide:T.BackSide;shellMat.needsUpdate=true;shellRoof.visible=v;SIGNS.forEach(function(m){m.visible=v})}
+var annexRoof=OSM.annex.length>4?roofOf(ptsOf(OSM.annex),FH-.05,roofM):null;
+// узел у середины стены: x — вдоль стены, z — наружу
+function wallNode(W,off){var g=new T.Group(),tx=(W.b[0]-W.a[0])/W.L,tz=(W.b[1]-W.a[1])/W.L;g.position.set((W.a[0]+W.b[0])/2+W.nx*off,0,(W.a[1]+W.b[1])/2+W.nz*off);g.rotation.y=Math.atan2(-tz,tx);scene.add(g);return g}
+function signT(red){return canvasTex(1024,160,function(g,w,h){g.clearRect(0,0,w,h);g.fillStyle=red?'#e0102e':'#ffffff';g.beginPath();for(var i=0;i<10;i++){var a=-Math.PI/2+i*Math.PI/5,r=i%2?26:64;g.lineTo(90+Math.cos(a)*r,84+Math.sin(a)*r)}g.closePath();g.fill();
+  g.font='900 112px Onest,system-ui,sans-serif';g.textBaseline='middle';if(red){g.lineWidth=10;g.strokeStyle='#ffffff';g.strokeText('ЦСКА АРЕНА',180,86);g.fillStyle='#e0102e'}else g.fillStyle='#ffffff';g.fillText('ЦСКА АРЕНА',180,86)})}
+var maxZ=Math.max.apply(null,SH.map(function(p){return p[1]})),SIGNS=[];
+function sMesh(par,w,h,mat,x,y,z){var m=new T.Mesh(new T.PlaneGeometry(w,h),mat);m.position.set(x,y,z);par.add(m);return m}
+// сторона площади: белая вывеска над козырьком, козырёк на ~8 м, 8 наружных лестниц, площадь
+if(entW)(function(){var n=wallNode(entW,.3),len=Math.min(entW.L*.82,180);
+  sMesh(n,34,5.3,new T.MeshBasicMaterial({map:signT(false),transparent:true,toneMapped:false}),-len*.15,11.5,0);
+  var cp=new T.Mesh(new T.BoxGeometry(len,1.6,7),cmat('#d9dde3'));cp.position.set(0,7.8,3.5);n.add(cp);
+  var st=cmat('#c9ced6'),fl=Math.hypot(8,9);for(var k=0;k<8;k++){var x=-len/2+len*(k+.5)/8,sg=new T.Group();sg.position.set(x,4,7+4.5);sg.rotation.x=Math.atan2(8,9);n.add(sg);
+    var bx=new T.Mesh(new T.BoxGeometry(4.2,.5,fl),st);sg.add(bx);[-2.2,2.2].forEach(function(o){var pw=new T.Mesh(new T.BoxGeometry(.3,1.1,fl),cmat('#e6e9ee'));pw.position.set(o,.55,0);sg.add(pw)})}
+  var pl=new T.Mesh(new T.PlaneGeometry(len+60,60),cmat('#8a8f99'));pl.rotation.x=-Math.PI/2;pl.position.set(0,.07,32);n.add(pl);SIGNS.push(n)})();
+// торец к ТТК: большой LED-экран и красная вывеска на крыше
+if(ttkW)(function(){var n=wallNode(ttkW,.35),ew=Math.min(ttkW.L*.4,48),led=canvasTex(1024,512,function(g,w,h){var gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#0b2a6b');gr.addColorStop(1,'#5a0f22');g.fillStyle=gr;g.fillRect(0,0,w,h);g.textAlign='center';g.textBaseline='middle';
+    g.fillStyle='#ffffff';g.font='900 92px Onest,system-ui,sans-serif';g.fillText('ЦСКА — АВТОМОБИЛИСТ',w/2,h*.4,w*.9);g.fillStyle='#ff5a6a';g.font='700 64px Onest,system-ui,sans-serif';g.fillText('22 декабря · 19:30',w/2,h*.66)});
+  var fr=new T.Mesh(new T.BoxGeometry(ew+1.2,ew*.5+1.2,.4),cmat('#20242c'));fr.position.set(0,FH*.5,.1);n.add(fr);
+  sMesh(n,ew,ew*.5,new T.MeshBasicMaterial({map:led,toneMapped:false}),0,FH*.5,.35);
+  sMesh(n,30,4.7,new T.MeshBasicMaterial({map:signT(true),transparent:true,toneMapped:false,side:T.DoubleSide}),-ttkW.L*.3,FH+2.6,-.3);SIGNS.push(n)})();
+SIGNS.forEach(function(m){m.visible=false});
+if(annexRoof)annexRoof.visible=false;   // крыши нет и снаружи (просьба 05.12.2026: видна чаша); светлые павильон, площадь и крыша малых арен из зала видны белыми плитами — только в «Снаружи»
+var facOut=null;function facadeSide(){var o=exterior||!inPoly(cur.pos.x,cur.pos.z,SH);if(o===facOut)return;facOut=o;shellMat.side=panelMat.side=o?T.FrontSide:T.BackSide;shellMat.needsUpdate=panelMat.needsUpdate=true}
+function setExterior(v){if(exterior===v)return;exterior=v;facOut=null;SIGNS.forEach(function(m){m.visible=v})}
 
 /* ---------- лестницы в проходах между секторами, хромированные поручни посередине (по фото) ---------- */
 (function(){var blocks=[],rails=[];
@@ -823,8 +876,8 @@ function drawMini(){var svg=$('miniSvg');drawMap(svg,true);miniApply()}
   function up(e){pts.delete(e.pointerId);pinch=0}addEventListener('pointerup',up);addEventListener('pointercancel',up);
   // после протяжки клик не выбирает; издалека нажатие приближает (и подсвечивает сектор, 3D подлетает), вблизи — выбирает кресло
   s.addEventListener('click',function(e){if(moved>6){e.stopImmediatePropagation();return}if(e.target.closest('[data-d]')||miniScale()>=(mobile?27:17))return;var p=miniPoint(e.clientX,e.clientY);if(!p)return;e.stopImmediatePropagation();
-    var t=e.target.closest('[data-s]'),i=e.target.closest('[data-i]'),name=t?t.dataset.s:i?P[+i.dataset.i].s:null,k=miniScale(),v=miniV||miniBox();$('mini').classList.add('big');k=miniScale();v=miniV||miniBox();miniZoom(Math.min(1,k/(mobile?40:24)),p.x,p.y);if(miniV){miniV=[p.x-miniV[2]/2,p.y-miniV[3]/2,miniV[2],miniV[3]];miniApply()}
-    if(name&&hlSec!==name)setSector(name)},true);
+    var t=e.target.closest('[data-s]'),i=e.target.closest('[data-i]'),name=t?t.dataset.s:i?P[+i.dataset.i].s:null;if(!name)return;
+    var MINI_LOOSE=1.4;hlSec=name;hlDoor=null;hlPrice=null;paint();flySector(name,false,MINI_LOOSE)},true);
   $('miniAll').onclick=function(){miniV=null;if(hlSec)setSector(null);miniApply()}})();
 // яркая пульсирующая метка с номером поверх любой схемы; на экране она одного размера при любом масштабе
 function sizeMarks(svg){var m=svg.getScreenCTM(),k=m?m.a:0;if(!k)return;var s=Math.min(2.4,Math.max(.34,12/k));[].forEach.call(svg.querySelectorAll('.sm'),function(g){g.setAttribute('transform','translate('+g.dataset.x+' '+g.dataset.z+') scale('+s.toFixed(3)+')')})}
@@ -838,7 +891,7 @@ function mapClick(e){if(e.currentTarget===$('fullSvg')&&mode==='map'&&mFit&&!e.t
   if(t.dataset.d){var d=DOORS[+t.dataset.d-1];setDoor(hlDoor===d?null:d);return}if(t.dataset.s)setSector(hlSec===t.dataset.s?null:t.dataset.s)}
 $('miniSvg').addEventListener('click',mapClick);$('fullSvg').addEventListener('click',mapClick);
 $('fullSvg').addEventListener('mousemove',function(e){if(mobile)return;var t=e.target.closest('[data-i]');if(!t){tip.style.display='none';return}showTip(+t.dataset.i,e)});
-function setMode(m){if(m==='map'&&mode!=='map')mFit=true;mode=m;[].forEach.call(document.querySelectorAll('#vm button'),function(b){b.classList.toggle('on',b.dataset.m===m)});$('mini').style.display=m==='mix'?'block':'none';$('mapFull').style.display=m==='map'?'flex':'none';$('view').classList.toggle('mapOn',m==='map');drawMaps()}
+function setMode(m){var win=m==='map';mode=win?'mix':m;[].forEach.call(document.querySelectorAll('#vm button'),function(b){b.classList.toggle('on',b.dataset.m===m)});$('mini').classList.toggle('win',win);$('mini').classList.remove('min');$('mini').style.display=mode==='mix'?'block':'none';$('mapFull').style.display='none';$('view').classList.remove('mapOn');drawMaps();setTimeout(miniApply,280)}
 // «Схема» всегда открывается со всем залом; крупный вид с номерами — по нажатию на нужное место
 [].forEach.call(document.querySelectorAll('#vm button'),function(b){b.onclick=function(){if(b.dataset.m==='map')mFit=true;setMode(b.dataset.m)}});
 document.querySelector('#mini .hd').addEventListener('click',function(e){if($('mini').classList.contains('min')&&e.target.id!=='miniX')$('miniX').click()});
@@ -854,7 +907,10 @@ function secCenter(name,row){var a=P.filter(function(q){return q.s===name&&(!row
 var board=0;
 // обзор: подбираем центр и расстояние, чтобы все места и сцена попали в кадр
 var fitCam=new T.PerspectiveCamera(55,1,.1,400);
-function fitOver(ph){sph.th=Math.PI/2;sph.ph=ph||.66;tgt.set(0,0,3);var pt=P.filter(function(q,i){return i%4===0}).map(function(q){return new T.Vector3(q.x,q.y+1,q.z)}),v=new T.Vector3();fitCam.aspect=cam.aspect;fitCam.updateProjectionMatrix();
+function shellHides(c,q){for(var i=0;i<SH.length;i++){var a=SH[i],b=SH[(i+1)%SH.length],rx=q.x-c.x,rz=q.z-c.z,sx=b[0]-a[0],sz=b[1]-a[1],d=rx*sz-rz*sx;if(Math.abs(d)<1e-9)continue;var t=((a[0]-c.x)*sz-(a[1]-c.z)*sx)/d,u=((a[0]-c.x)*rz-(a[1]-c.z)*rx)/d;if(t>0&&t<1&&u>=0&&u<=1&&c.y+(q.y-c.y)*t<FH)return true}return false}
+function fitOver(ph){if(ph){fitOver0(ph);return}var pt=P.filter(function(q,i){return i%6===0}).map(function(q){return new T.Vector3(q.x,q.y+.9,q.z)}),c=new T.Vector3();
+  for(var a=.66;a>.2;a-=.04){fitOver0(a);c.set(tgt.x,tgt.y+sph.r*Math.cos(sph.ph),tgt.z+sph.r*Math.sin(sph.ph));if(!pt.some(function(q){return shellHides(c,q)}))return}}
+function fitOver0(ph){sph.th=Math.PI/2;sph.ph=ph||.66;tgt.set(0,0,3);var pt=P.filter(function(q,i){return i%4===0}).map(function(q){return new T.Vector3(q.x,q.y+1,q.z)}),v=new T.Vector3();fitCam.aspect=cam.aspect;fitCam.updateProjectionMatrix();
   function ext(){fitCam.position.set(tgt.x,tgt.y+sph.r*Math.cos(sph.ph),tgt.z+sph.r*Math.sin(sph.ph));fitCam.lookAt(tgt);fitCam.updateMatrixWorld();var e=[9,-9,9,-9];pt.forEach(function(p){v.copy(p).project(fitCam);e[0]=Math.min(e[0],v.x);e[1]=Math.max(e[1],v.x);e[2]=Math.min(e[2],v.y);e[3]=Math.max(e[3],v.y)});return e}
   for(sph.r=60;sph.r<420;sph.r+=2){for(var k=0;k<3;k++){var e=ext(),h=sph.r*Math.tan(27.5*Math.PI/180);tgt.x+=(e[0]+e[1])/2*h*cam.aspect;tgt.z-=((e[2]+e[3])/2-.02)*h/Math.cos(sph.ph)}e=ext();if(e[0]>-.96&&e[1]<.96&&e[2]>(mobile?-.8:-.66)&&e[3]<(mobile?.8:.86))break}}
 var overAuto=false;   // обзор не трогали руками — при смене размера окна подгоняем под кадр
@@ -902,11 +958,12 @@ function frameSeats(ids,extra,minR){var pts=ids.map(function(i){var q=P[i];retur
   // внутри зала камера упирается в крышу и стены (clampPos): ищем расстояние уже с учётом этого; разбросанные по залу места — сверху, над крышей
   for(var d=minR||6;d<340;d+=1){pos.copy(c).addScaledVector(dir,d);outside=wide;pc.copy(pos);clampPos(pc);if(fits(pc))return{pos:pc.clone(),look:c}}
   outside=true;return{pos:clampPos(pos),look:c}}
-function secFrame(s){var ids=SECS[s].idx,ex=[],box=/^[34]/.test(s);if(box)ids.forEach(function(i){var q=P[i];ex.push(new T.Vector3(q.x,q.y+2.8,q.z))});return frameSeats(ids,ex,box?11:6)}   // ложа — с запасом, чтобы видно было её стекло и соседей
+function secFrame(s,k){var ids=SECS[s].idx,ex=[],box=/^[34]/.test(s);if(box)ids.forEach(function(i){var q=P[i];ex.push(new T.Vector3(q.x,q.y+2.8,q.z))});var fr=frameSeats(ids,ex,box?11:6);
+  if(k&&k!==1){fr.pos=clampPos(fr.look.clone().addScaledVector(fr.pos.clone().sub(fr.look),k))}return fr}   // k>1 — отъехать дальше, сектор с соседями   // ложа — с запасом, чтобы видно было её стекло и соседей
 // место на экране мельче этого — второй клик сначала приближает к нему (на телефоне палец крупнее)
 function seatPx(i){var q=P[i],d=cur.pos.distanceTo(new T.Vector3(q.x,SEATY(q),q.z));return .5/d*view.clientHeight/(2*Math.tan(cam.fov*Math.PI/360))}
 function seatTiny(i){return !seatView&&seatPx(i)<(mobile?16:9)}
-function flySector(s,quiet){exitSeat(true);stopTour();overAuto=false;orbit=false;setExterior(false);focusSec=s;goal=secFrame(s);[].forEach.call(document.querySelectorAll('#dock [data-p],#fxBar [data-p]'),function(b){b.classList.remove('on')});if(!quiet)toast((/^[34]/.test(s)?'Ложа ':'Сектор ')+s+' целиком: нажмите на место')}
+function flySector(s,quiet,k){exitSeat(true);stopTour();overAuto=false;orbit=false;setExterior(false);focusSec=s;goal=secFrame(s,k);[].forEach.call(document.querySelectorAll('#dock [data-p],#fxBar [data-p]'),function(b){b.classList.remove('on')});if(!quiet)toast((/^[34]/.test(s)?'Ложа ':'Сектор ')+s+' целиком: нажмите на место')}
 function setCat(p){hlPrice=hlPrice===p?null:p;hlSec=null;hlDoor=null;paint();if(hlPrice==null){preset('over');return}exitSeat(true);stopTour();overAuto=false;orbit=false;setExterior(false);focusSec=null;
   var ids=[];P.forEach(function(q,i){if(q.pr===hlPrice&&isFree(i))ids.push(i)});goal=frameSeats(ids);[].forEach.call(document.querySelectorAll('#dock [data-p],#fxBar [data-p]'),function(b){b.classList.remove('on')});
   if([].some.call($('pkB').options,function(o){return +o.value===hlPrice}))$('pkB').value=hlPrice;   // подбор — до этой цены
@@ -923,7 +980,7 @@ function flyFromMap(i){exitSeat(true);var q=P[i],fromFull=mode==='map';if(fromFu
   var m=$('mini').getBoundingClientRect(),v=view.getBoundingClientRect();if(mobile||mode!=='mix'||$('mini').classList.contains('min')||!goal)return;
   var nx=Math.min(.5,Math.max(0,((m.right-v.left)+v.width)/v.width-1)),s=goal.look.clone(),dir=s.clone().sub(goal.pos),d=dir.length();dir.normalize();var right=new T.Vector3().crossVectors(dir,new T.Vector3(0,1,0)).normalize();
   goal.look=s.addScaledVector(right,-nx*d*Math.tan(cam.fov*Math.PI/360)*cam.aspect)}
-function showMySeats(){if($('panel').classList.contains('hide')){if(mobile){$('panel').classList.remove('hide');resize()}else renderFloat()}}
+function showMySeats(){if($('panel').classList.contains('hide')){if(mobile&&!land){$('panel').classList.remove('hide');resize()}else renderFloat()}}
 function pick(e){if(seatView)return;var a=adHit(e),h=hit(e);if(a&&(h==null||a.d<(ray.intersectObject(hitM)[0]||{distance:1e9}).distance)){selAd(a.ad,true);return}if(h!=null){lastPick={i:h,t:performance.now()};if(farPick(h))flySector(P[h].s);else if(seatTiny(h))flyNear(h);else{var n=sel.length;toggleSel(h);if(sel.length>n)showMySeats()}}}
 var holdEnd=0;
 // места, которые продаются только вместе (grp); в кассе ЦСКА таких нет — проверки оставлены для общего кода подбора
@@ -1160,8 +1217,9 @@ function renderAds(){var grp=[['board','Борта',''],['cube','Куб-табл
 $('adBtn').onclick=function(){setAd(!adOn);if(adOn){showTab('ads');$('panel').classList.remove('hide');resize()}};$('adToggle').onclick=function(){setAd(!adOn)};
 setInterval(function(){if(paused)return;cubeK++;drawCube()},6000);
 if(mobile){var fb=$('fxBar'),sp=document.createElement('i');sp.className='sep';fb.appendChild(sp);[].slice.call(document.querySelectorAll('#dock button')).forEach(function(b){fb.appendChild(b)});$('catBox').open=false}
-window.FLY_SECTOR=true;   // для check-hall: первый клик издалека кадрирует весь сектор
-buildCrowd();renderEvents();setMode('mix');paint();drawCube();
+window.FLY_SECTOR=true;
+if(land){$('panel').classList.add('hide');$('panelToggle').textContent='☰';$('panelToggle').title='Билеты и панель';$('fs').textContent='⛶';$('fs').title='На весь экран';$('fs').setAttribute('aria-label','На весь экран')}   // для check-hall: первый клик издалека кадрирует весь сектор
+buildCrowd();renderEvents();setMode('mix');paint();drawCube();if(land){renderFloat();resize()}
 // вход сцены: из нижних рядов за воротами плавно к общему виду (3,2 с); любое касание или кнопка его прерывает
 var intro=null;preset('over');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)intro={t0:0,d:3200,p0:new T.Vector3(-35,5.5,9),l0:new T.Vector3(8,2,-4)};cur.pos.copy(intro?intro.p0:goal.pos);cur.look.copy(intro?intro.l0:goal.look);
 $('loading').style.display='none';
@@ -1182,7 +1240,7 @@ function loop(){requestAnimationFrame(loop);var dt=Math.min(clock.getDelta(),.05
   else{if(orbit&&!drag&&!paused)sph.th+=dt*.06;cur.pos.lerp(camFromSph(),.25);cur.look.lerp(tgt,.25)}
   if(exterior&&!outside)setExterior(false);
   if(wallT(cur.pos.x,cur.pos.z)<.99)floorClamp(cur.pos,seatView?.75:1.2);
-  updOcc();adLoop();
+  updOcc();adLoop();facadeSide();
   var above=cur.pos.y>WH+DOME*.8;dome.visible=roof.visible=!above;
   cam.position.copy(cur.pos);cam.lookAt(cur.look);stepSelMarks();if(HQ&&comp){hqBg();comp.outPass.uniforms.exposure.value=R.toneMappingExposure;comp.render();if(bg0)scene.background=bg0}else R.render(scene,cam);window.__ready=true}
 loop();
