@@ -808,7 +808,7 @@ var realCol=false;
 var freeOnly=false,BUSY='#62646d';   // занятое место
 function barText(id,icon,long,short){var b=$(id);if(!b)return;if(mobile){b.innerHTML='<i>'+icon+'</i><span>'+short+'</span>';b.setAttribute('aria-label',long)}else b.textContent=icon+' '+long}
 function freeLabel(){var n=0;for(var i=0;i<P.length;i++)if(isFree(i))n++;var b=$('freeBtn');if(!b)return n;b.classList.toggle('on',freeOnly);b.setAttribute('aria-pressed',freeOnly);if(mobile)barText('freeBtn',(freeOnly?'✓ ':'')+n,'Свободные: '+n,'Свободные');else b.textContent=(freeOnly?'✓ Свободные: ':'🔵 Свободные: ')+n;return n}
-function colorOf(i){var q=P[i];if(sel.indexOf(i)>=0)return '#12FF5E';if(freeOnly)return isFree(i)?'#00CFFF':'#26262c';if(realCol)return q.sofa!=null?'#2a2b2f':'#5f6894';if(sold[i])return BUSY;return priceOn[q.pr]?priceCol[q.pr]:'#3a3744'}
+function colorOf(i){var q=P[i];if(sel.indexOf(i)>=0)return '#FFC21A';if(freeOnly)return isFree(i)?'#00CFFF':'#26262c';if(realCol)return q.sofa!=null?'#2a2b2f':'#5f6894';if(sold[i])return BUSY;return priceOn[q.pr]?priceCol[q.pr]:'#3a3744'}
 function backOf(i,c){var q=P[i];return realCol&&sel.indexOf(i)<0&&/Трибуна/.test(q.s)&&q.r>=6?'#d7c08f':c}
 function dimmed(i){var q=P[i];return (hlSec&&q.s!==hlSec)||(hlDoor&&doorOf[i]!==hlDoor)}
 var selG=new T.Group(),pinTex={},ringGeo=new T.TorusGeometry(.38,.055,8,36),ringMat=new T.MeshBasicMaterial({color:0x2dff6e,transparent:true,depthTest:false,toneMapped:false});scene.add(selG);
@@ -819,6 +819,9 @@ function updSelMarks(){while(selG.children.length){var o=selG.children.pop();if(
   sel.forEach(function(i){var q=P[i],y=SEATY(q),s=new T.Sprite(new T.SpriteMaterial({map:pinTexture(q.p),depthTest:false,transparent:true,sizeAttenuation:false,toneMapped:false}));s.center.set(.5,0);s.position.set(q.x,y+.82,q.z);s.renderOrder=999;s.userData.seat=i;
     var r=new T.Mesh(ringGeo,ringMat);r.rotation.x=Math.PI/2;r.position.set(q.x,y+.12,q.z);r.renderOrder=998;r.userData.seat=i;selG.add(r);selG.add(s)})}
 // пульс; размер булавки на экране постоянный (около 48 точек); из самого кресла свою метку не показываем
+// выбранные кресла светятся: белый ↔ золотой, медленно пульсируют — их не спутать ни с одним цветом цен
+var SELA=new T.Color('#ffc21a').convertSRGBToLinear(),SELB=new T.Color('#fff1b0').convertSRGBToLinear(),selPC=new T.Color(),GLOWG=new T.BoxGeometry(.64,.86,.64),glowM=new T.MeshBasicMaterial({color:0xffc21a,transparent:true,opacity:.5,depthWrite:false,toneMapped:false}),glows=[];
+function pulseSel(){var k=.5+.5*Math.sin(performance.now()/260);while(glows.length<sel.length){var g=new T.Mesh(GLOWG,glowM);scene.add(g);glows.push(g)}glows.forEach(function(g,j){var i=sel[j];g.visible=i!=null&&!seatView;if(!g.visible)return;var q=P[i];g.position.set(q.x,SEATY(q)+.4,q.z);g.rotation.y=q.f||0});glowM.opacity=.28+.3*k;if(!sel.length)return;selPC.copy(SELA).lerp(SELB,k*.6);sel.forEach(function(i){if(i<NCH){seatsM.setColorAt(i,selPC);backsM.setColorAt(i,selPC)}else cushM.setColorAt(i-NCH,selPC)});seatsM.instanceColor.needsUpdate=backsM.instanceColor.needsUpdate=cushM.instanceColor.needsUpdate=true}
 function stepSelMarks(){if(!selG.children.length)return;var a=Math.sin(performance.now()/170),h=(mobile?42:50)*2*Math.tan(cam.fov*Math.PI/360)/Math.max(1,view.clientHeight)*(1+.1*a),own=seatView?seatView.eye:null;
   ringMat.opacity=.7+.3*a;selG.children.forEach(function(o){var q=P[o.userData.seat];o.visible=!(own&&Math.hypot(q.x-own.x,q.z-own.z)<.6);if(o.isSprite)o.scale.set(h*128/168,h,1);else o.scale.set(1+.18*a,1+.18*a,1)})}
 var goneKey='';
@@ -1023,7 +1026,7 @@ var seatSticky=false;function flyFromMap(i){if(seatView||seatSticky){fromSeat(i)
   var nx=Math.min(.5,Math.max(0,((m.right-v.left)+v.width)/v.width-1)),s=goal.look.clone(),dir=s.clone().sub(goal.pos),d=dir.length();dir.normalize();var right=new T.Vector3().crossVectors(dir,new T.Vector3(0,1,0)).normalize();
   goal.look=s.addScaledVector(right,-nx*d*Math.tan(cam.fov*Math.PI/360)*cam.aspect)}
 function showMySeats(){if($('panel').classList.contains('hide')){$('panel').classList.remove('hide');resize()}}
-function pick(e){if(seatView){var sh=hit(e);if(sh!=null&&sh!==seatView.i)fromSeat(sh);return}var b=boardHit(e),h=hit(e);if(b&&(h==null||ray.intersectObject(b)[0].distance<(ray.intersectObjects([hitM,cushM])[0]||{distance:1e9}).distance)){flyTo(b);return}if(h!=null){lastPick={i:h,t:performance.now()};if(farPick(h)){var fs=P[h].s;setHov(null);setFocus(fs);flySec(fs,h);toast(fs+': '+secInfo(fs)+'. Теперь нажмите на место')}else{var n=sel.length;toggleSel(h);if(sel.length>n)showMySeats()}}}
+function pick(e){if(seatView){var sh=hit(e);if(sh!=null&&sh!==seatView.i)fromSeat(sh);return}var b=boardHit(e),h=hit(e);if(b&&(h==null||ray.intersectObject(b)[0].distance<(ray.intersectObjects([hitM,cushM])[0]||{distance:1e9}).distance)){flyTo(b);return}if(h!=null){lastPick={i:h,t:performance.now()};if(farPick(h)){var fs=P[h].s;setHov(null);setFocus(fs);flySec(fs,h);toast(fs+': '+secInfo(fs)+'. Теперь нажмите на место')}else{var n=sel.length;toggleSel(h);if(sel.length>n){showMySeats();if(focusS)setFocus(null)}}}}
 var holdEnd=0;
 // диваны и некоторые ложи Яндекс продаёт только целиком: одно место из группы он не оформит
 function groupWord(i){return /Диван/.test(P[i].s)?'Диван':'Ложа'}
@@ -1269,7 +1272,7 @@ function loop(){requestAnimationFrame(loop);var dt=Math.min(clock.getDelta(),.05
   if(wallT(cur.pos.x,cur.pos.z)<.99)floorClamp(cur.pos,seatView?.75:1.2);
   updOcc();
   var above=cur.pos.y>WH+DOME*.8;dome.visible=roof.visible=spk.visible=!above;
-  cam.position.copy(cur.pos);cam.lookAt(cur.look);stepSelMarks();if(HQ&&comp){hqBg();comp.outPass.uniforms.exposure.value=R.toneMappingExposure;comp.render();if(bg0)scene.background=bg0}else R.render(scene,cam);window.__ready=true}
+  cam.position.copy(cur.pos);cam.lookAt(cur.look);stepSelMarks();pulseSel();if(HQ&&comp){hqBg();comp.outPass.uniforms.exposure.value=R.toneMappingExposure;comp.render();if(bg0)scene.background=bg0}else R.render(scene,cam);window.__ready=true}
 loop();
 </script>
 </body>
