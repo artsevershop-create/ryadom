@@ -311,6 +311,8 @@ button:active{transform:scale(.97)}
 }
 
 .phHide{display:none!important}#fxBar.phMin>*,#fxBar.phMin #pickBtn{flex:0 0 auto!important}
+
+#gameBtn.on{background:var(--accent)!important;color:var(--accent-ink);border-color:var(--accent)!important}
 </style>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="/img/mark.svg">
@@ -1218,7 +1220,8 @@ function renderAds(){var grp=[['board','Борта',''],['cube','Куб-табл
   [].forEach.call(document.querySelectorAll('#adList [data-ad]'),function(b){b.onclick=function(){selAd(ADPOS[+b.dataset.ad],true);if(mobile)toView()}})}
 $('adBtn').onclick=function(){setAd(!adOn);if(adOn){showTab('ads');$('panel').classList.remove('hide');resize()}};$('adToggle').onclick=function(){setAd(!adOn)};
 setInterval(function(){if(paused)return;cubeK++;drawCube()},6000);
-if(mobile){var fb=$('fxBar'),sp=document.createElement('i');sp.className='sep';fb.appendChild(sp);[].slice.call(document.querySelectorAll('#dock button')).forEach(function(b){fb.appendChild(b)});fb.insertBefore($('seatBtn'),fb.firstChild);['showBtn','fxBtn','crowdBtn2','freeBtn','adBtn'].forEach(function(id){var b=$(id);if(b)b.classList.add('phHide')});[].forEach.call(fb.querySelectorAll('[data-p]'),function(b){if(b.dataset.p!=='over')b.classList.add('phHide')});fb.classList.add('phMin');var sp2=fb.querySelector('i.sep');if(sp2)sp2.classList.add('phHide');$('catBox').open=false}
+if(mobile){var fb=$('fxBar'),sp=document.createElement('i');sp.className='sep';fb.appendChild(sp);[].slice.call(document.querySelectorAll('#dock button')).forEach(function(b){fb.appendChild(b)});fb.insertBefore($('seatBtn'),fb.firstChild);['showBtn','fxBtn','crowdBtn2','freeBtn','adBtn'].forEach(function(id){var b=$(id);if(b)b.classList.add('phHide')});[].forEach.call(fb.querySelectorAll('[data-p]'),function(b){if(b.dataset.p!=='over')b.classList.add('phHide')});fb.classList.add('phMin');var gb=document.createElement('button');gb.id='gameBtn';gb.title='Матч со спецэффектами';gb.textContent='🏒';$('tools').insertBefore(gb,$('helpBtn'));
+  gb.onclick=function(){var v=!showOn;setShow(v);['beams','smoke','color'].forEach(function(k){setFx(k,v)});setFx('confetti',v?1:0);gb.classList.toggle('on',v);if(v)toast('Матч со спецэффектами. Нажмите 🏒 ещё раз, чтобы выключить')};var sp2=fb.querySelector('i.sep');if(sp2)sp2.classList.add('phHide');$('catBox').open=false}
 window.FLY_SECTOR=true;
 if(land){$('panel').classList.add('hide');$('panelToggle').textContent='☰';$('panelToggle').title='Билеты и панель';$('fs').textContent='⛶';$('fs').title='На весь экран';$('fs').setAttribute('aria-label','На весь экран')}   // для check-hall: первый клик издалека кадрирует весь сектор
 buildCrowd();renderEvents();setMode('mix');paint();drawCube();if(land){renderFloat();resize()}
