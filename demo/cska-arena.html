@@ -693,7 +693,7 @@ if(ttkW)(function(){var n=wallNode(ttkW,.35),ew=Math.min(ttkW.L*.4,48),led=canva
   sMesh(n,30,4.7,new T.MeshBasicMaterial({map:signT(true),transparent:true,toneMapped:false,side:T.DoubleSide}),-ttkW.L*.3,FH+2.6,-.3);SIGNS.push(n)})();
 SIGNS.forEach(function(m){m.visible=false});
 if(annexRoof)annexRoof.visible=false;   // крыши нет и снаружи (просьба 05.12.2026: видна чаша); светлые павильон, площадь и крыша малых арен из зала видны белыми плитами — только в «Снаружи»
-var facOut=null;function facadeSide(){var o=exterior||!inPoly(cur.pos.x,cur.pos.z,SH);if(o===facOut)return;facOut=o;shellMat.side=panelMat.side=o?T.FrontSide:T.BackSide;shellMat.needsUpdate=panelMat.needsUpdate=true}
+var facOut=null;function facadeSide(){var o=exterior||(cur.pos.y<FH&&!inPoly(cur.pos.x,cur.pos.z,SH));if(o===facOut)return;facOut=o;shellMat.side=panelMat.side=o?T.FrontSide:T.BackSide;shellMat.needsUpdate=panelMat.needsUpdate=true}
 function setExterior(v){if(exterior===v)return;exterior=v;facOut=null;SIGNS.forEach(function(m){m.visible=v})}
 
 /* ---------- лестницы в проходах между секторами, хромированные поручни посередине (по фото) ---------- */
@@ -908,7 +908,7 @@ var board=0;
 // обзор: подбираем центр и расстояние, чтобы все места и сцена попали в кадр
 var fitCam=new T.PerspectiveCamera(55,1,.1,400);
 function shellHides(c,q){for(var i=0;i<SH.length;i++){var a=SH[i],b=SH[(i+1)%SH.length],rx=q.x-c.x,rz=q.z-c.z,sx=b[0]-a[0],sz=b[1]-a[1],d=rx*sz-rz*sx;if(Math.abs(d)<1e-9)continue;var t=((a[0]-c.x)*sz-(a[1]-c.z)*sx)/d,u=((a[0]-c.x)*rz-(a[1]-c.z)*rx)/d;if(t>0&&t<1&&u>=0&&u<=1&&c.y+(q.y-c.y)*t<FH)return true}return false}
-function fitOver(ph){if(ph){fitOver0(ph);return}var pt=P.filter(function(q,i){return i%6===0}).map(function(q){return new T.Vector3(q.x,q.y+.9,q.z)}),c=new T.Vector3();
+function fitOver(ph){fitOver0(ph);return;var pt=P.filter(function(q,i){return i%6===0}).map(function(q){return new T.Vector3(q.x,q.y+.9,q.z)}),c=new T.Vector3();
   for(var a=.66;a>.2;a-=.04){fitOver0(a);c.set(tgt.x,tgt.y+sph.r*Math.cos(sph.ph),tgt.z+sph.r*Math.sin(sph.ph));if(!pt.some(function(q){return shellHides(c,q)}))return}}
 function fitOver0(ph){sph.th=Math.PI/2;sph.ph=ph||.66;tgt.set(0,0,3);var pt=P.filter(function(q,i){return i%4===0}).map(function(q){return new T.Vector3(q.x,q.y+1,q.z)}),v=new T.Vector3();fitCam.aspect=cam.aspect;fitCam.updateProjectionMatrix();
   function ext(){fitCam.position.set(tgt.x,tgt.y+sph.r*Math.cos(sph.ph),tgt.z+sph.r*Math.sin(sph.ph));fitCam.lookAt(tgt);fitCam.updateMatrixWorld();var e=[9,-9,9,-9];pt.forEach(function(p){v.copy(p).project(fitCam);e[0]=Math.min(e[0],v.x);e[1]=Math.max(e[1],v.x);e[2]=Math.min(e[2],v.y);e[3]=Math.max(e[3],v.y)});return e}
@@ -1216,7 +1216,7 @@ function renderAds(){var grp=[['board','Борта',''],['cube','Куб-табл
   [].forEach.call(document.querySelectorAll('#adList [data-ad]'),function(b){b.onclick=function(){selAd(ADPOS[+b.dataset.ad],true);if(mobile)toView()}})}
 $('adBtn').onclick=function(){setAd(!adOn);if(adOn){showTab('ads');$('panel').classList.remove('hide');resize()}};$('adToggle').onclick=function(){setAd(!adOn)};
 setInterval(function(){if(paused)return;cubeK++;drawCube()},6000);
-if(mobile){var fb=$('fxBar'),sp=document.createElement('i');sp.className='sep';fb.appendChild(sp);[].slice.call(document.querySelectorAll('#dock button')).forEach(function(b){fb.appendChild(b)});$('catBox').open=false}
+if(mobile){var fb=$('fxBar'),sp=document.createElement('i');sp.className='sep';fb.appendChild(sp);[].slice.call(document.querySelectorAll('#dock button')).forEach(function(b){fb.appendChild(b)});fb.insertBefore($('seatBtn'),fb.firstChild);$('catBox').open=false}
 window.FLY_SECTOR=true;
 if(land){$('panel').classList.add('hide');$('panelToggle').textContent='☰';$('panelToggle').title='Билеты и панель';$('fs').textContent='⛶';$('fs').title='На весь экран';$('fs').setAttribute('aria-label','На весь экран')}   // для check-hall: первый клик издалека кадрирует весь сектор
 buildCrowd();renderEvents();setMode('mix');paint();drawCube();if(land){renderFloat();resize()}
