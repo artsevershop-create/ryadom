@@ -818,7 +818,8 @@ function rinkSvg(full){return '<path d="'+rrPath(RWALL)+'" fill="#0e1530" stroke
 function drawMap(svg,full){var o='',vb=[BX[0],BZ[0],BX[1]-BX[0],BZ[1]-BZ[0]];svg.setAttribute('viewBox',vb.join(' '));o+=rinkSvg(full)+'<g>';
   SHAPES.forEach(function(sh){var sc=SECS[sh.s],free=sc.idx.filter(isFree).length,op=full?.2:(free?.3+.6*free/sc.n:.3),col=free?priceCol[sc.min]:'#3a4160',inCat=hlPrice!=null&&sc.idx.some(function(i){return P[i].pr===hlPrice});if(hlPrice!=null){op=inCat?(full?.42:.9):.05;if(inCat)col=priceCol[hlPrice]}
     o+='<polygon class="sec'+(hlSec===sh.s?' on':'')+'" data-s="'+sh.s+'" fill="'+col+'"'+(inCat?' stroke="#fff" stroke-width=".4"':'')+' fill-opacity="'+op.toFixed(2)+'" points="'+sh.pts.map(function(p){return p[0].toFixed(2)+','+p[1].toFixed(2)}).join(' ')+'"/>'});
-  if(full){P.forEach(function(q,i){o+='<circle class="seat" data-i="'+i+'" cx="'+q.x.toFixed(2)+'" cy="'+q.z.toFixed(2)+'" r=".22" fill="'+colorOf(i)+'"'+(dimmed(i)&&sel.indexOf(i)<0?' fill-opacity=".25"':'')+'/>'})}
+  if(full){P.forEach(function(q,i){o+='<circle class="seat" data-i="'+i+'" cx="'+q.x.toFixed(2)+'" cy="'+q.z.toFixed(2)+'" r=".22" fill="'+colorOf(i)+'"'+(dimmed(i)&&sel.indexOf(i)<0?' fill-opacity=".25"':'')+'/>'});
+    Object.keys(SECS).forEach(function(k){var c=SECS[k];o+='<text class="secL'+(/^[34]/.test(k)?' box':'')+'" x="'+c.x.toFixed(1)+'" y="'+c.z.toFixed(1)+'" font-size="3" fill="#fff" stroke="#0a1024" stroke-width=".5" paint-order="stroke" text-anchor="middle" font-weight="800" pointer-events="none">'+k+'</text>'})}
   else Object.keys(SECS).forEach(function(k){if(/^[34]/.test(k))return;var s=SECS[k];o+='<text x="'+s.x.toFixed(1)+'" y="'+s.z.toFixed(1)+'" font-size="2.2" fill="#fff" text-anchor="middle" font-weight="700">'+k+'</text>'});
   if(route2d.length)o+='<polyline points="'+route2d.map(function(p){return p[0].toFixed(2)+','+p[1].toFixed(2)}).join(' ')+'" fill="none" stroke="#8dff7a" stroke-width="'+(full?.25:.45)+'" stroke-linejoin="round"/>';
   DOORS.forEach(function(d){var c=hlDoor===d?'#8dff7a':'#3ddc84',r=full?.85:1.3;o+='<g class="dr" data-d="'+d.n+'"><circle cx="'+d.x.toFixed(2)+'" cy="'+d.z.toFixed(2)+'" r="'+r+'" fill="'+c+'" stroke="#04210f" stroke-width=".15"/><text x="'+d.x.toFixed(2)+'" y="'+d.z.toFixed(2)+'" font-size="'+(full?1:1.4)+'" text-anchor="middle" fill="#04210f" font-weight="800">'+d.n+'</text></g>'});
@@ -862,7 +863,8 @@ $('mapWrap').addEventListener('touchstart',function(e){if(mode!=='map'||!mFit||e
 // окошко в «3D + схема»: весь зал, у каждого кресла номер; чтобы номера читались, окошко увеличивается
 var miniV=null;   // видимая часть схемы [x,y,ширина,высота] в метрах; null — весь зал
 function miniBox(){return[BX[0],BZ[0],BX[1]-BX[0],BZ[1]-BZ[0]]}
-function miniApply(){var v=miniV||miniBox();$('miniSvg').setAttribute('viewBox',v.join(' '));sizeMarks($('miniSvg'));$('miniSvg').classList.toggle('zoomed',!!miniV);$('mini').classList.toggle('big',!!miniV||!!$('mini').dataset.big);$('miniAll').hidden=!miniV;miniLabels()}
+function secLabels(svg){var k=0,m=svg.getScreenCTM();k=m?m.a:0;if(!k)return;var fs=Math.min(6,Math.max(1.4,9/k));[].forEach.call(svg.querySelectorAll('.secL'),function(t){t.setAttribute('font-size',fs.toFixed(2));t.setAttribute('stroke-width',(fs*.18).toFixed(2));t.style.display=k>24||(t.classList.contains('box')&&k<5)?'none':''})}
+function miniApply(){var v=miniV||miniBox();$('miniSvg').setAttribute('viewBox',v.join(' '));secLabels($('miniSvg'));sizeMarks($('miniSvg'));$('miniSvg').classList.toggle('zoomed',!!miniV);$('mini').classList.toggle('big',!!miniV||!!$('mini').dataset.big);$('miniAll').hidden=!miniV;miniLabels()}
 function miniScale(){var m=$('miniSvg').getScreenCTM();return m?m.a:0}   // точек экрана на метр
 function miniPoint(x,y){var m=$('miniSvg').getScreenCTM();return m?new DOMPoint(x,y).matrixTransform(m.inverse()):null}
 // k < 1 — приблизить; точка (px,py) схемы остаётся под курсором
