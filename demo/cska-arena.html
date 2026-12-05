@@ -313,6 +313,9 @@ button:active{transform:scale(.97)}
 .phHide{display:none!important}#fxBar.phMin>*,#fxBar.phMin #pickBtn{flex:0 0 auto!important}
 
 #gameBtn.on{background:var(--accent)!important;color:var(--accent-ink);border-color:var(--accent)!important}
+
+/* «Вид из кресла»: мягкое затемнение краёв */
+#view.seatOn::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:3;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(4,6,16,.55) 100%)}
 </style>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="/img/mark.svg">
@@ -794,7 +797,9 @@ function updGone(){var key='',i;for(i=0;i<P.length;i++)key+=gone(i)?'1':'0';if(k
     if(chair){seatsM.setMatrixAt(j,dm.matrix);backsM.setMatrixAt(j,dm.matrix);frames.setMatrixAt(j,dm.matrix);hitM.setMatrixAt(j,dm.matrix)}else cushM.setMatrixAt(j,dm.matrix)}
   dm.scale.set(1,1,1);[seatsM,backsM,frames,hitM,cushM].forEach(function(m){m.instanceMatrix.needsUpdate=true});
   SOFAG.forEach(function(g,k){g.visible=P.some(function(q,i){return q.sofa===k&&!gone(i)})})}
+var hovSec=null,GLOW=new T.Color(1,1,1);function setHov(s){if(s===hovSec)return;hovSec=s;paint()}
 function paint(){updGone();updSelMarks();for(var i=0;i<P.length;i++){tmpC.set(colorOf(i)).convertSRGBToLinear();if(dimmed(i)&&sel.indexOf(i)<0)tmpC.multiplyScalar(.22);
+  if(hovSec&&sel.indexOf(i)<0){if(P[i].s===hovSec)tmpC.lerp(GLOW,.55);else tmpC.multiplyScalar(.32)}
     if(i<NCH){seatsM.setColorAt(i,tmpC);var bc=backOf(i,null);if(bc){var c2=new T.Color(bc).convertSRGBToLinear();if(dimmed(i))c2.multiplyScalar(.22);backsM.setColorAt(i,c2)}else backsM.setColorAt(i,tmpC)}else cushM.setColorAt(i-NCH,tmpC)}
   seatsM.instanceColor.needsUpdate=backsM.instanceColor.needsUpdate=cushM.instanceColor.needsUpdate=true;drawMaps();renderPanel();if(showOn)buildCrowd()}
 
@@ -920,7 +925,7 @@ function fitOver0(ph){sph.th=Math.PI/2;sph.ph=ph||.66;tgt.set(0,0,3);var pt=P.fi
   function ext(){fitCam.position.set(tgt.x,tgt.y+sph.r*Math.cos(sph.ph),tgt.z+sph.r*Math.sin(sph.ph));fitCam.lookAt(tgt);fitCam.updateMatrixWorld();var e=[9,-9,9,-9];pt.forEach(function(p){v.copy(p).project(fitCam);e[0]=Math.min(e[0],v.x);e[1]=Math.max(e[1],v.x);e[2]=Math.min(e[2],v.y);e[3]=Math.max(e[3],v.y)});return e}
   for(sph.r=60;sph.r<420;sph.r+=2){for(var k=0;k<3;k++){var e=ext(),h=sph.r*Math.tan(27.5*Math.PI/180);tgt.x+=(e[0]+e[1])/2*h*cam.aspect;tgt.z-=((e[2]+e[3])/2-.02)*h/Math.cos(sph.ph)}e=ext();if(e[0]>-.96&&e[1]<.96&&e[2]>(mobile?-.8:-.66)&&e[3]<(mobile?.8:.86))break}}
 var overAuto=false;   // обзор не трогали руками — при смене размера окна подгоняем под кадр
-function preset(n){overAuto=false;intro=null;focusSec=null;orbit=false;setExterior(n==='outside');if(n==='outside'){exitSeat(true);outside=true;tgt.set(0,10,0);sph.th=Math.PI/4;sph.ph=1.13;sph.r=mobile?430:270;goal={pos:camFromSph(),look:tgt.clone()};orbit=true;[].forEach.call(document.querySelectorAll('#dock [data-p],#fxBar [data-p]'),function(b){b.classList.toggle('on',b.dataset.p===n)});return}exitSeat(true);outside=n==="top"||n==="over";var look=new T.Vector3(0,1.2,0),pos;
+function preset(n){overAuto=false;intro=null;focusSec=null;setHov(null);orbit=false;setExterior(n==='outside');if(n==='outside'){exitSeat(true);outside=true;tgt.set(0,10,0);sph.th=Math.PI/4;sph.ph=1.13;sph.r=mobile?430:270;goal={pos:camFromSph(),look:tgt.clone()};orbit=true;[].forEach.call(document.querySelectorAll('#dock [data-p],#fxBar [data-p]'),function(b){b.classList.toggle('on',b.dataset.p===n)});return}exitSeat(true);outside=n==="top"||n==="over";var look=new T.Vector3(0,1.2,0),pos;
   if(n==='over'){overAuto=true;fitOver();pos=camFromSph();look=tgt.clone()}
   else if(n==='top'){fitOver(.01);pos=camFromSph();look=tgt.clone()}
   else if(n==='parter'){var c=secCenter('202',9);pos=new T.Vector3(c.x,c.y+1.9,c.z)}
@@ -953,7 +958,9 @@ function label(q){return secTitle(q.s)+' · ряд '+q.r+' · место '+q.p}
 function status(i){return sold[i]?'продано':fmt(P[i].pr)}
 function showTip(i,e){var q=P[i],r=view.getBoundingClientRect();tip.innerHTML='<b>'+label(q)+'</b><br>'+status(i)+' · вход '+doorOf[i].n+(isFree(i)?'<br><span style="color:#8dffb9">'+(sel.indexOf(i)>=0?'Выбрано · клик, чтобы снять':mode!=='map'&&farPick(i)?'Клик — показать '+(/^[34]/.test(q.s)?'ложу':'сектор')+' целиком':mode!=='map'&&seatTiny(i)?'Клик — приблизить место':'Клик, чтобы выбрать')+'</span>':'');tip.style.left=Math.min(e.clientX-r.left+14,r.width-220)+'px';tip.style.top=(e.clientY-r.top+14)+'px';tip.style.display='block'}
 var hovE=null,hovQ=false;function hover(e){if(seatView||drag){tip.style.display='none';return}hovE={clientX:e.clientX,clientY:e.clientY};if(hovQ)return;hovQ=true;requestAnimationFrame(function(){hovQ=false;if(hovE&&!drag)hover2(hovE)})}
-function hover2(e){var h=hit(e);if(h==null){tip.style.display='none';return}showTip(h,e)}
+function secInfo(s){var c=SECS[s],fr=c.idx.filter(isFree),mn=fr.length?Math.min.apply(null,fr.map(function(i){return P[i].pr})):0;return '<b>'+(/^[34]/.test(s)?'Ложа ':'Сектор ')+s+'</b><br>'+(fr.length?'свободно '+fr.length+' · от '+fmt(mn):'свободных мест нет')}
+function hover2(e){var h=hit(e);if(h==null){tip.style.display='none';if(!focusSec)setHov(null);return}if(!focusSec)setHov(mode!=='map'&&farPick(h)?P[h].s:null);
+  if(mode!=='map'&&farPick(h)){var r=view.getBoundingClientRect();tip.innerHTML=secInfo(P[h].s)+'<br><span style="color:#8dffb9">Клик — показать '+(/^[34]/.test(P[h].s)?'ложу':'сектор')+' целиком</span>';tip.style.left=Math.min(e.clientX-r.left+14,r.width-220)+'px';tip.style.top=(e.clientY-r.top+14)+'px';tip.style.display='block';return}showTip(h,e)}
 
 var NEAR=14,lastPick={i:-1,t:0},focusSec=null,hlPrice=null,orbit=false;
 // камера так, чтобы все точки были в кадре с запасом: со стороны льда, чуть сверху (для разбросанных по залу — сверху со стороны входа)
@@ -969,7 +976,7 @@ function secFrame(s,k){var ids=SECS[s].idx,ex=[],box=/^[34]/.test(s);if(box)ids.
 // место на экране мельче этого — второй клик сначала приближает к нему (на телефоне палец крупнее)
 function seatPx(i){var q=P[i],d=cur.pos.distanceTo(new T.Vector3(q.x,SEATY(q),q.z));return .5/d*view.clientHeight/(2*Math.tan(cam.fov*Math.PI/360))}
 function seatTiny(i){return !seatView&&seatPx(i)<(mobile?16:9)}
-function flySector(s,quiet,k){exitSeat(true);stopTour();overAuto=false;orbit=false;setExterior(false);focusSec=s;goal=secFrame(s,k);[].forEach.call(document.querySelectorAll('#dock [data-p],#fxBar [data-p]'),function(b){b.classList.remove('on')});if(!quiet)toast((/^[34]/.test(s)?'Ложа ':'Сектор ')+s+' целиком: нажмите на место')}
+function flySector(s,quiet,k){exitSeat(true);stopTour();overAuto=false;orbit=false;setExterior(false);focusSec=s;hovSec=null;setHov(s);goal=secFrame(s,k);[].forEach.call(document.querySelectorAll('#dock [data-p],#fxBar [data-p]'),function(b){b.classList.remove('on')});if(!quiet)toast((/^[34]/.test(s)?'Ложа ':'Сектор ')+s+' целиком: нажмите на место')}
 function setCat(p){hlPrice=hlPrice===p?null:p;hlSec=null;hlDoor=null;paint();if(hlPrice==null){preset('over');return}exitSeat(true);stopTour();overAuto=false;orbit=false;setExterior(false);focusSec=null;
   var ids=[];P.forEach(function(q,i){if(q.pr===hlPrice&&isFree(i))ids.push(i)});goal=frameSeats(ids);[].forEach.call(document.querySelectorAll('#dock [data-p],#fxBar [data-p]'),function(b){b.classList.remove('on')});
   if([].some.call($('pkB').options,function(o){return +o.value===hlPrice}))$('pkB').value=hlPrice;   // подбор — до этой цены
@@ -995,16 +1002,16 @@ function wholeGroups(ids){return ids.every(function(i){return !grp[i]||GRP[grp[i
 function pruneGroups(){sel=sel.filter(function(i){return !grp[i]||GRP[grp[i]].every(function(j){return sel.indexOf(j)>=0})})}
 function toggleSel(i){var k=sel.indexOf(i);if(k>=0){sel.splice(k,1)}else{if(!isFree(i)){toast('Место уже продано');return}if(sel.length>=MAXSEL){toast('Не больше '+MAXSEL+' мест в заказе');return}sel.push(i);if(!holdEnd)holdEnd=Date.now()+600000}
   if(!sel.length)holdEnd=0;last=sel.length?sel[sel.length-1]:-1;showRoute(last);paint()}
-function setSector(s){hlSec=s;hlDoor=null;hlPrice=null;paint();if(!s)return;exitSeat(true);orbit=false;setExterior(false);focusSec=s;goal=secFrame(s)}
+function setSector(s){hlSec=s;hlDoor=null;hlPrice=null;hovSec=null;paint();if(!s)return;exitSeat(true);orbit=false;setExterior(false);focusSec=s;goal=secFrame(s)}
 function setDoor(d){hlDoor=d;hlSec=null;hlPrice=null;paint();if(!d)return;exitSeat(true);outside=false;var v=new T.Vector3(d.x-RC[0],0,d.z-RC[1]).normalize();goal={pos:clampPos(new T.Vector3(d.x-v.x*16,d.y+5,d.z-v.z*16)),look:new T.Vector3(d.x,d.y+1,d.z)}}
 
 /* ---------- вид из кресла ---------- */
 var eyeOff=0;
-function fromSeat(i){if(mobile&&mode==='map')setMode('3d');var q=P[i];stopTour();var eye=new T.Vector3(q.x,SEATY(q)+.72+eyeOff,q.z),look=new T.Vector3(RC[0],stH+1.2,RC[1]),d=look.clone().sub(eye);
+function fromSeat(i){if(mobile&&mode==='map')setMode('3d');var q=P[i];stopTour();$('view').classList.add('seatOn');setHov(null);var eye=new T.Vector3(q.x,SEATY(q)+.72+eyeOff,q.z),look=new T.Vector3(RC[0],stH+1.2,RC[1]),d=look.clone().sub(eye);
   seatView={i:i,eye:eye,yaw:Math.atan2(d.x,d.z),pitch:Math.atan2(d.y,Math.hypot(d.x,d.z))};outside=false;cam.fov=+$('fovR').value;cam.updateProjectionMatrix();
   $('seatName').textContent=label(q)+' · '+status(i)+' · вход '+doorOf[i].n;$('seatCtl').style.display='block';
   if(mobile)view.scrollIntoView({behavior:'smooth'})}
-function exitSeat(silent){if(!seatView)return;seatView=null;$('seatCtl').style.display='none';cam.fov=55;cam.updateProjectionMatrix();if(!silent)preset('over')}
+function exitSeat(silent){if(!seatView)return;seatView=null;$('view').classList.remove('seatOn');$('seatCtl').style.display='none';cam.fov=55;cam.updateProjectionMatrix();if(!silent)preset('over')}
 $('exitSeat').onclick=function(){exitSeat()};
 $('eyeR').oninput=function(){eyeOff=this.value/100;if(seatView){var q=P[seatView.i];seatView.eye.y=SEATY(q)+.72+eyeOff}};
 $('fovR').oninput=function(){if(seatView){cam.fov=+this.value;cam.updateProjectionMatrix()}};
@@ -1237,6 +1244,8 @@ function updOcc(){var steep=cur.pos.y>ROOF&&(cur.pos.y-cur.look.y)>1.4*Math.hypo
   DOORS.forEach(function(d){if(d.g)d.g.visible=!(outside&&d.nx*(cur.pos.x-d.x)+d.nz*(cur.pos.z-d.z)>0)})}
 var occV=new T.Vector3();
 setTimeout(function(){var v=null;try{v=localStorage.getItem('rdHQ')}catch(e){}setHQ(v!=='0');if(!HQ||v==='1')return;var n=0,t0=0;requestAnimationFrame(function f(ts){if(!HQ)return;if(!t0)t0=ts;n++;if(ts-t0<4000)return requestAnimationFrame(f);if(n/((ts-t0)/1000)<28){HQ=false;$('hqBtn').classList.remove('on');toast('Объёмный свет выключен: компьютер не тянет. Включить — кнопка ✦')}})},2500);
+var MBLUR=!mobile&&!matchMedia('(prefers-reduced-motion: reduce)').matches,mbV=0,mbS='';
+var mbPrev=new T.Vector3(),mbT=0;function mbApply(g){var now=performance.now(),dt=Math.max(.008,(now-mbT)/1000),v=g&&mbT?cur.pos.distanceTo(mbPrev)/dt:0;mbT=now;mbPrev.copy(cur.pos);mbV=mbV*.6+Math.min(1.6,Math.max(0,(v-20)/35))*.4;var v=mbV<.15?'':'blur('+mbV.toFixed(1)+'px)';if(v!==mbS){mbS=v;cv.style.filter=v}}
 function loop(){requestAnimationFrame(loop);var dt=Math.min(clock.getDelta(),.05);fxStep(paused?0:dt);if(!paused){tt+=dt;RINGS.forEach(function(r){r.tick.offset.x=(tt*.02)%1})}
   doorGlow.forEach(function(m){if(m.material.transparent)m.material.opacity=.4+.25*Math.sin(tt*3)});
   if(routeDots&&routeCurve){for(var k=0;k<10;k++){var u=((tt*.12)+k/10)%1,p=routeCurve.getPointAt(u);m4.makeTranslation(p.x,p.y+.08,p.z);routeDots.setMatrixAt(k,m4)}routeDots.instanceMatrix.needsUpdate=true}
@@ -1245,6 +1254,7 @@ function loop(){requestAnimationFrame(loop);var dt=Math.min(clock.getDelta(),.05
   else if(seatView){cur.pos.lerp(seatView.eye,.12);var dir=new T.Vector3(Math.sin(seatView.yaw)*Math.cos(seatView.pitch),Math.sin(seatView.pitch),Math.cos(seatView.yaw)*Math.cos(seatView.pitch));cur.look.lerp(seatView.eye.clone().add(dir.multiplyScalar(10)),.2)}
   else if(goal){cur.pos.lerp(goal.pos,.07);cur.look.lerp(goal.look,.09);if(cur.pos.distanceTo(goal.pos)<.05){var off=cur.pos.clone().sub(goal.look);tgt.copy(goal.look);sph.r=off.length();sph.ph=Math.acos(Math.max(-1,Math.min(1,off.y/sph.r)));sph.th=Math.atan2(off.z,off.x);goal=null}}
   else{if(orbit&&!drag&&!paused)sph.th+=dt*.06;cur.pos.lerp(camFromSph(),.25);cur.look.lerp(tgt,.25)}
+  if(MBLUR)mbApply(goal);
   if(exterior&&!outside)setExterior(false);
   if(wallT(cur.pos.x,cur.pos.z)<.99)floorClamp(cur.pos,seatView?.75:1.2);
   updOcc();adLoop();facadeSide();
