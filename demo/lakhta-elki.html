@@ -269,6 +269,22 @@ svg.map text{font-family:var(--font-body);pointer-events:none}
  #dock{left:auto!important;right:58px!important}
  #mini{width:min(200px,24%)!important}#miniSvg{max-height:36vh!important}#mini.big{width:min(330px,40%)!important}#mini.big #miniSvg{max-height:56vh!important}#mini .ft{display:none!important}
 }
+
+/* ---- телефон: в виде из кресла — тонкая строка внизу вместо панели поверх схемы ---- */
+@media (max-width:820px),(max-height:500px) and (orientation:landscape){
+ #seatCtl label{display:none!important}
+ #seatCtl[style*="block"]{display:flex!important;align-items:center;gap:8px;text-align:left!important;padding:4px 4px 4px 10px!important;font-size:12px!important}
+ #seatCtl #seatName{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #seatCtl>div:last-child{flex:none}
+ #seatCtl #exitSeat{margin:0!important;height:32px!important;min-height:32px!important;padding:0 10px!important;white-space:nowrap}
+}
+@media (max-width:820px) and (orientation:portrait){
+ #seatCtl{top:auto!important;bottom:50px!important;left:6px!important;right:6px!important;transform:none!important}
+ #view.hasSel #seatCtl{bottom:96px!important}
+}
+@media (max-height:500px) and (orientation:landscape){
+ #seatCtl{top:auto!important;bottom:4px!important;left:50%!important;transform:translateX(-50%)!important;width:max-content;max-width:calc(100% - 560px)}
+}
 </style>
 </head>
 <body>
@@ -943,7 +959,7 @@ function fitOver(){sph.th=Math.PI/2;sph.ph=.68;tgt.set(3,0,1);var pt=P.filter(fu
   function ext(){fitCam.position.set(tgt.x,tgt.y+sph.r*Math.cos(sph.ph),tgt.z+sph.r*Math.sin(sph.ph));fitCam.lookAt(tgt);fitCam.updateMatrixWorld();var e=[9,-9,9,-9];pt.forEach(function(p){v.copy(p).project(fitCam);e[0]=Math.min(e[0],v.x);e[1]=Math.max(e[1],v.x);e[2]=Math.min(e[2],v.y);e[3]=Math.max(e[3],v.y)});return e}
   for(sph.r=34;sph.r<89;sph.r+=1){for(var k=0;k<3;k++){var e=ext(),h=sph.r*Math.tan(27.5*Math.PI/180);tgt.x+=(e[0]+e[1])/2*h*cam.aspect;tgt.z-=((e[2]+e[3])/2-.02)*h/Math.cos(sph.ph)}e=ext();if(e[0]>-.96&&e[1]<.96&&e[2]>-.66&&e[3]<.86)break}}
 var overAuto=false;   // обзор не трогали руками — при смене размера окна подгоняем под кадр
-function preset(n){overAuto=false;exitSeat(true);outside=n==="top"||n==="over";var look=new T.Vector3(RC[0],stH+1.2,RC[1]),pos;
+function preset(n){seatSticky=false;overAuto=false;exitSeat(true);outside=n==="top"||n==="over";var look=new T.Vector3(RC[0],stH+1.2,RC[1]),pos;
   if(n==='over'){overAuto=true;fitOver();pos=camFromSph();look=tgt.clone()}
   else if(n==='top'){tgt.set(3,0,0);sph.r=62;sph.th=Math.PI/2;sph.ph=.01;pos=camFromSph();look=tgt.clone()}
   else if(n==='parter'){var c=secCenter('Партер C',9);pos=new T.Vector3(c.x,1.7,c.z)}
@@ -986,7 +1002,7 @@ function farPick(i){if(seatView)return false;var q=P[i];return cur.pos.distanceT
 function flyNear(i,quiet){var q=P[i],v=new T.Vector3(q.x-RC[0],0,q.z-RC[1]),d=v.length();v.normalize();stopTour();overAuto=false;outside=false;var flat=q.y<.3,k=Math.min(flat?4.6:6.2,Math.max(2,d-.5));goal={pos:clampPos(new T.Vector3(q.x-v.x*k,SEATY(q)+(flat?5.6:3.9),q.z-v.z*k)),look:new T.Vector3(q.x,SEATY(q),q.z)};[].forEach.call(document.querySelectorAll('#dock [data-p]'),function(b){b.classList.remove('on')});if(!quiet)toast('Подлетаем ближе: теперь нажмите на нужное место')}
 // выбрали на схеме: сразу показываем это кресло в 3D. Со сплошной «Схемы» переходим в «3D + схема» (схема остаётся под рукой),
 // на телефоне окошко сворачивается в кнопку — иначе кресло за ним не видно
-function flyFromMap(i){exitSeat(true);var q=P[i],fromFull=mode==='map';if(fromFull)setMode('mix');
+var seatSticky=false;function flyFromMap(i){if(seatView||seatSticky){fromSeat(i);return}exitSeat(true);var q=P[i],fromFull=mode==='map';if(fromFull)setMode('mix');
   if(mobile){$('mini').classList.add('min');$('miniX').textContent='+'}
   if(fromFull){var f=miniBox(),w=22,h=w*f[3]/f[2];miniV=[q.x-w/2,q.z-h/2,w,h];miniApply()}
   flyNear(i,true);
@@ -1010,11 +1026,12 @@ function setDoor(d){hlDoor=d;hlSec=null;paint();if(!d)return;exitSeat(true);outs
 
 /* ---------- вид из кресла ---------- */
 var eyeOff=0;
-function fromSeat(i){if(mobile&&mode==='map')setMode('3d');var q=P[i];stopTour();var eye=new T.Vector3(q.x,SEATY(q)+.72+eyeOff,q.z),look=new T.Vector3(RC[0],stH+1.2,RC[1]),d=look.clone().sub(eye);
+function fromSeat(i){seatSticky=true;if(mobile&&mode==='map')setMode('3d');var q=P[i];stopTour();var eye=new T.Vector3(q.x,SEATY(q)+.72+eyeOff,q.z),look=new T.Vector3(RC[0],stH+1.2,RC[1]),d=look.clone().sub(eye);
   seatView={i:i,eye:eye,yaw:Math.atan2(d.x,d.z),pitch:Math.atan2(d.y,Math.hypot(d.x,d.z))};outside=false;cam.fov=+$('fovR').value;cam.updateProjectionMatrix();
   $('seatName').textContent=label(q)+' · '+status(i)+' · вход '+doorOf[i].n;$('seatCtl').style.display='block';
-  if(mobile)view.scrollIntoView({behavior:'smooth'})}
-function exitSeat(silent){if(!seatView)return;seatView=null;$('seatCtl').style.display='none';cam.fov=55;cam.updateProjectionMatrix();if(!silent)preset('over')}
+  if(phoneLike()){miniV=null;miniApply();$('mini').classList.add('min');$('miniX').textContent='+';$('exitSeat').textContent='✕ Выйти'}if(mobile)view.scrollIntoView({behavior:'smooth'})}
+function phoneLike(){return matchMedia('(max-width:820px),(max-height:500px) and (orientation:landscape)').matches}
+function exitSeat(silent){if(!silent)seatSticky=false;if(!seatView)return;seatView=null;$('seatCtl').style.display='none';cam.fov=55;cam.updateProjectionMatrix();if(!silent)preset('over')}
 $('exitSeat').onclick=function(){exitSeat()};
 $('eyeR').oninput=function(){eyeOff=this.value/100;if(seatView){var q=P[seatView.i];seatView.eye.y=SEATY(q)+.72+eyeOff}};
 $('fovR').oninput=function(){if(seatView){cam.fov=+this.value;cam.updateProjectionMatrix()}};
