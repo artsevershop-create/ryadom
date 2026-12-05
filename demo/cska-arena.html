@@ -309,6 +309,8 @@ button:active{transform:scale(.97)}
   #fxMenu,#view.hasSel #fxMenu{bottom:48px!important}#showCtl,#view.hasSel #showCtl{bottom:48px!important;right:48px!important}#tourBar{bottom:48px!important}#toast{top:auto!important;bottom:92px!important}
   #seatCtl{top:48px!important;padding:4px 8px!important}#seatCtl label{margin:2px 6px 0!important}
 }
+
+.phHide{display:none!important}#fxBar.phMin>*,#fxBar.phMin #pickBtn{flex:0 0 auto!important}
 </style>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="/img/mark.svg">
@@ -1216,7 +1218,7 @@ function renderAds(){var grp=[['board','Борта',''],['cube','Куб-табл
   [].forEach.call(document.querySelectorAll('#adList [data-ad]'),function(b){b.onclick=function(){selAd(ADPOS[+b.dataset.ad],true);if(mobile)toView()}})}
 $('adBtn').onclick=function(){setAd(!adOn);if(adOn){showTab('ads');$('panel').classList.remove('hide');resize()}};$('adToggle').onclick=function(){setAd(!adOn)};
 setInterval(function(){if(paused)return;cubeK++;drawCube()},6000);
-if(mobile){var fb=$('fxBar'),sp=document.createElement('i');sp.className='sep';fb.appendChild(sp);[].slice.call(document.querySelectorAll('#dock button')).forEach(function(b){fb.appendChild(b)});fb.insertBefore($('seatBtn'),fb.firstChild);$('catBox').open=false}
+if(mobile){var fb=$('fxBar'),sp=document.createElement('i');sp.className='sep';fb.appendChild(sp);[].slice.call(document.querySelectorAll('#dock button')).forEach(function(b){fb.appendChild(b)});fb.insertBefore($('seatBtn'),fb.firstChild);['showBtn','fxBtn','crowdBtn2','freeBtn','adBtn'].forEach(function(id){var b=$(id);if(b)b.classList.add('phHide')});[].forEach.call(fb.querySelectorAll('[data-p]'),function(b){if(b.dataset.p!=='over')b.classList.add('phHide')});fb.classList.add('phMin');var sp2=fb.querySelector('i.sep');if(sp2)sp2.classList.add('phHide');$('catBox').open=false}
 window.FLY_SECTOR=true;
 if(land){$('panel').classList.add('hide');$('panelToggle').textContent='☰';$('panelToggle').title='Билеты и панель';$('fs').textContent='⛶';$('fs').title='На весь экран';$('fs').setAttribute('aria-label','На весь экран')}   // для check-hall: первый клик издалека кадрирует весь сектор
 buildCrowd();renderEvents();setMode('mix');paint();drawCube();if(land){renderFloat();resize()}
