@@ -363,7 +363,7 @@ button:active{transform:scale(.97)}
   <div id="fxMenu" class="glass"><b>Спецэффекты</b><div class="g"><button data-fx="beams">🔦 Прожекторы</button><button data-fx="smoke">🌫 Дым на выходе</button><button data-fx="color">🔴 Свет ЦСКА</button><button data-fx="confetti">🎉 Конфетти</button><button data-all="1">Включить все</button><button data-all="0">Выключить</button></div></div>
   <div id="dock" class="glass">
    <button id="seatBtn">Вид из кресла</button>
-   <button data-p="over" class="on">Обзор</button><button data-p="parter">Нижний ярус</button><button data-p="tribune">Верхний ярус</button><button data-p="lodge">Из ложи</button>
+   <button data-p="over" class="on">Обзор</button><button data-p="parter">Нижний ярус</button><button data-p="tribune">Верхний ярус</button><button data-p="lodge">Из ложи</button><button data-p="goalv">За воротами</button><button data-p="corner">Из угла</button>
    <button data-p="stage">Со льда</button><button data-p="top">Сверху</button><button data-p="outside">Снаружи</button>
   </div>
   <div id="floatSel" role="region" aria-label="Мои места"></div>
@@ -944,6 +944,8 @@ function preset(n){overAuto=false;intro=null;focusSec=null;setHov(null);orbit=fa
   else if(n==='parter'){var c=secCenter('202',9);pos=new T.Vector3(c.x,c.y+1.9,c.z)}
   else if(n==='tribune'){var c=secCenter('509',6);pos=new T.Vector3(c.x,c.y+1.9,c.z)}
   else if(n==='lodge'){var c=secCenter('331');pos=new T.Vector3(c.x,c.y+1.3,c.z)}
+  else if(n==='goalv'){var c=secCenter('213',10);pos=new T.Vector3(c.x,c.y+1.9,c.z)}
+  else if(n==='corner'){var c=secCenter('511',5);pos=new T.Vector3(c.x,c.y+1.9,c.z)}
   else if(n==='stage'){pos=new T.Vector3(0,2.1,-7);look=new T.Vector3(0,7,32)}
   goal={pos:clampPos(pos),look:look};
   [].forEach.call(document.querySelectorAll('#dock [data-p],#fxBar [data-p]'),function(b){b.classList.toggle('on',b.dataset.p===n)})}
@@ -1171,16 +1173,21 @@ function player(c1,c2,k){var g=new T.Group(),m1=cmat(c1,{roughness:.55}),m2=cmat
   var tor=new T.Mesh(new T.CylinderGeometry(.2,.16,.6,10),m1);tor.position.y=1.15;g.add(tor);var pa=new T.Mesh(new T.CylinderGeometry(.17,.2,.3,10),m2);pa.position.y=.78;g.add(pa);
   var hd=new T.Mesh(new T.SphereGeometry(.13,12,10),sk);hd.position.y=1.6;g.add(hd);var hm=new T.Mesh(new T.SphereGeometry(.145,12,8,0,6.3,0,1.7),k==='g'?m1:m1);hm.position.y=1.62;g.add(hm);
   function limb(x,y,len,rad,mat){var p=new T.Group();p.position.set(x,y,0);var l=new T.Mesh(new T.CylinderGeometry(rad,rad*.8,len,8),mat);l.position.y=-len/2;p.add(l);g.add(p);return p}
-  var st=new T.Mesh(new T.BoxGeometry(.03,.03,1.45),bl);st.position.set(.15,.5,.55);st.rotation.x=-.32;g.add(st);
+  // клюшка: верх в левой руке, крюк на льду справа-впереди; правая рука на четверти древка
+  var V=T.Vector3,gt=new V(0,1.08,.26),bt=k==='g'?new V(.05,.04,.62):new V(.22,.04,1.0),sd=gt.clone().sub(bt),sl=sd.length(),sh=new T.Mesh(new T.CylinderGeometry(.017,.017,sl,6),bl);
+  sh.position.copy(gt).add(bt).multiplyScalar(.5);sh.quaternion.setFromUnitVectors(new V(0,1,0),sd.clone().normalize());g.add(sh);
+  var bd=new T.Mesh(new T.BoxGeometry(k==='g'?.36:.3,k==='g'?.09:.06,.025),bl);bd.position.set(bt.x-(k==='g'?.12:.1),.04,bt.z);g.add(bd);
+  var rh=gt.clone().lerp(bt,k==='g'?.35:.27),gl=cmat(c2,{roughness:.6});[gt,rh].forEach(function(p){var m=new T.Mesh(new T.SphereGeometry(.06,8,6),gl);m.position.copy(p);g.add(m)});
   if(k==='g'){var pad=new T.Mesh(new T.BoxGeometry(.62,.75,.3),cmat('#f3f3f3'));pad.position.y=.45;g.add(pad)}
-  g.userData={aL:limb(-.24,1.4,.6,.055,m1),aR:limb(.24,1.4,.6,.055,m1),lL:limb(-.09,.68,.68,.07,m2),lR:limb(.09,.68,.68,.07,m2),vx:0,vz:0};showG.add(g);return g}
+  function aimLimb(p,t,len){var d=t.clone().sub(p.position),L=d.length();p.quaternion.setFromUnitVectors(new V(0,-1,0),d.normalize());p.scale.y=L/len;return p}
+  g.userData={aL:aimLimb(limb(-.24,1.4,.6,.055,m1),gt,.6),aR:aimLimb(limb(.24,1.4,.6,.055,m1),rh,.6),lL:limb(-.09,.68,.68,.07,m2),lR:limb(.09,.68,.68,.07,m2),vx:0,vz:0};showG.add(g);return g}
 var HOME=[[-6,0],[-12,-6],[-12,6],[-19,-3],[-19,3]],TEAMS=[[],[]];
 [['#c8102e','#0b2a6b'],['#f2f4f8','#2a3550']].forEach(function(c,t){for(var i=0;i<5;i++)TEAMS[t].push(player(c[0],c[1]));TEAMS[t].push(player(c[0],c[1],'g'))});
 var REFS=[player('#e8e8e8','#15171c'),player('#e8e8e8','#15171c')];
 var puck=new T.Mesh(new T.CylinderGeometry(.076,.076,.03,16),cmat('#0a0a0a',{roughness:.4}));puck.position.y=.02;showG.add(puck);
 var showSpeed=1,showT=0,goalT=-99;
 function skate(g,tx,tz,dt,sp){var u=g.userData,dx=tx-g.position.x,dz=tz-g.position.z,d=Math.hypot(dx,dz),v=Math.min(sp,d*1.6);u.vx+=((d>.01?dx/d*v:0)-u.vx)*Math.min(1,dt*3);u.vz+=((d>.01?dz/d*v:0)-u.vz)*Math.min(1,dt*3);
-  g.position.x+=u.vx*dt;g.position.z+=u.vz*dt;var s=Math.hypot(u.vx,u.vz);if(s>.2)g.rotation.y=Math.atan2(u.vx,u.vz);var ph=showT*7+g.id;u.lL.rotation.x=Math.sin(ph)*.5*Math.min(1,s/4);u.lR.rotation.x=-u.lL.rotation.x;u.aL.rotation.x=-.5;u.aR.rotation.x=-.7;g.rotation.x=.12*Math.min(1,s/5)}
+  g.position.x+=u.vx*dt;g.position.z+=u.vz*dt;var s=Math.hypot(u.vx,u.vz);if(s>.2)g.rotation.y=Math.atan2(u.vx,u.vz);var ph=showT*7+g.id;u.lL.rotation.x=Math.sin(ph)*.5*Math.min(1,s/4);u.lR.rotation.x=-u.lL.rotation.x;g.rotation.x=.12*Math.min(1,s/5)}
 var hue=new T.Color();
 function fxStep(dt){fxT+=dt;var want=showOn?1:0;dimK+=(want-dimK)*Math.min(1,dt*2.2);if(Math.abs(want-dimK)<.002)dimK=want;
   houseL.forEach(function(h){h.l.intensity=h.v*(1-.55*dimK)});R.toneMappingExposure=.7-.12*dimK;spot.intensity=.55+1.6*dimK;
