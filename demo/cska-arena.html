@@ -92,7 +92,7 @@ a.btn{color:var(--fg)}
 #mini .hd{display:flex;justify-content:space-between;align-items:center;font:600 10.5px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}
 #mini .hd button{background:#ffffff14;border:0;border-radius:6px;width:20px;height:20px;cursor:pointer}
 #mini.min svg,#mini.min .ft{display:none}#mini.min .hd #miniAll,#mini.min .hd #miniBig{display:none}#mini .hd span.hb{display:flex;gap:4px}
-@media (max-width:820px){#miniBig{display:none}}
+
 #mini .ft{font-size:11px;color:var(--mute);margin-top:4px}
 #mapFull{position:absolute;inset:52px 64px 112px 10px;z-index:4;padding:10px;display:none}
 #mapFull .hd{font:600 11px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
@@ -319,6 +319,9 @@ button:active{transform:scale(.97)}
 
 /* toast: плашка, не окно */
 @media (max-width:820px),(max-height:500px){#toast{top:auto!important;height:auto!important;white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis}}
+
+/* ⤢ только на компьютере */
+@media (max-width:820px),(max-height:500px){#miniBig{display:none!important}}
 </style>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="/img/mark.svg">
@@ -334,7 +337,7 @@ button:active{transform:scale(.97)}
  <div id="view">
   <canvas id="c"></canvas>
   <div id="loading">Строим зал…</div>
-  <div id="vm" class="glass"><button data-m="3d">3D</button><button data-m="mix" class="on">3D + схема</button><button data-m="map">Схема</button></div>
+  <div id="vm" class="glass"><button data-m="3d">3D</button><button data-m="mix" class="on">3D + схема</button></div>
   <div id="mini" class="glass"><div class="hd">Схема зала <span class="hb"><button id="miniAll" hidden>Весь зал</button><button id="miniBig" title="Схема крупнее" aria-label="Схема крупнее">⤢</button><button id="miniX" title="Свернуть">–</button></span></div><svg class="map" id="miniSvg"></svg><div class="ft">Нажмите на сектор — 3D покажет его. Колесо или два пальца — масштаб.</div></div>
   <div id="mapFull" class="glass"><div class="hd">Схема: нажмите на сектор, место или вход</div><button id="mapBack" class="btn" hidden>← Весь зал</button><div id="mapWrap"><svg class="map" id="fullSvg"></svg></div><div class="ft">Зелёные метки — входы: 1–14 за 18-м рядом под ложами, 15–28 наверху верхнего яруса, 29–30 — коридоры лож; места и номера входов условные. Серые места проданы.</div></div>
   <button id="fs" class="glass">⛶ На весь экран</button>
@@ -916,7 +919,7 @@ function setMode(m){var win=m==='map';mode=win?'mix':m;[].forEach.call(document.
 // «Схема» всегда открывается со всем залом; крупный вид с номерами — по нажатию на нужное место
 [].forEach.call(document.querySelectorAll('#vm button'),function(b){b.onclick=function(){if(b.dataset.m==='map')mFit=true;setMode(b.dataset.m)}});
 document.querySelector('#mini .hd').addEventListener('click',function(e){if($('mini').classList.contains('min')&&e.target.id!=='miniX')$('miniX').click()});
-$('miniBig').onclick=function(e){e.stopPropagation();var m=$('mini'),b=!m.classList.contains('big');m.classList.toggle('big',b);m.dataset.big=b?1:'';this.textContent=b?'⤡':'⤢';this.title=b?'Схема меньше':'Схема крупнее';setTimeout(function(){miniApply()},280)};
+$('miniBig').onclick=function(e){e.stopPropagation();var m=$('mini'),b=!m.classList.contains('big');m.classList.toggle('big',b);m.classList.toggle('win',b);setTimeout(miniApply,280);m.dataset.big=b?1:'';this.textContent=b?'⤡':'⤢';this.title=b?'Схема меньше':'Схема крупнее';setTimeout(function(){miniApply()},280)};
 $('miniX').onclick=function(){$('mini').classList.toggle('min');this.textContent=$('mini').classList.contains('min')?'+':'–'};
 
 /* ---------- камера ---------- */
@@ -967,9 +970,9 @@ function hit(e){var r=cv.getBoundingClientRect();mv.set((e.clientX-r.left)/r.wid
 function label(q){return secTitle(q.s)+' · ряд '+q.r+' · место '+q.p}
 function status(i){return sold[i]?'продано':fmt(P[i].pr)}
 function showTip(i,e){var q=P[i],r=view.getBoundingClientRect();tip.innerHTML='<b>'+label(q)+'</b><br>'+status(i)+' · вход '+doorOf[i].n+(isFree(i)?'<br><span style="color:#8dffb9">'+(sel.indexOf(i)>=0?'Выбрано · клик, чтобы снять':mode!=='map'&&farPick(i)?'Клик — показать '+(/^[34]/.test(q.s)?'ложу':'сектор')+' целиком':mode!=='map'&&seatTiny(i)?'Клик — приблизить место':'Клик, чтобы выбрать')+'</span>':'');tip.style.left=Math.min(e.clientX-r.left+14,r.width-220)+'px';tip.style.top=(e.clientY-r.top+14)+'px';tip.style.display='block'}
-var hovE=null,hovQ=false;function hover(e){if(seatView||drag){tip.style.display='none';return}hovE={clientX:e.clientX,clientY:e.clientY};if(hovQ)return;hovQ=true;requestAnimationFrame(function(){hovQ=false;if(hovE&&!drag)hover2(hovE)})}
+var hovE=null,hovQ=false;function hover(e){if(drag){tip.style.display='none';return}hovE={clientX:e.clientX,clientY:e.clientY};if(hovQ)return;hovQ=true;requestAnimationFrame(function(){hovQ=false;if(hovE&&!drag)hover2(hovE)})}
 function secInfo(s){var c=SECS[s],fr=c.idx.filter(isFree),mn=fr.length?Math.min.apply(null,fr.map(function(i){return P[i].pr})):0;return '<b>'+(/^[34]/.test(s)?'Ложа ':'Сектор ')+s+'</b><br>'+(fr.length?'свободно '+fr.length+' · от '+fmt(mn):'свободных мест нет')}
-function hover2(e){var h=hit(e);if(h==null){var gp=gapHit();if(gp){var r0=view.getBoundingClientRect();tip.innerHTML='<b>'+(/^[34]/.test(gp.s)?'Ложа ':'Сектор ')+gp.s+', ряд '+gp.r+'</b><br>Места '+gp.a+(gp.b>gp.a?'–'+gp.b:'')+' не продаются<br><span style="color:#9aa3c0">в схеме кассы их нет</span>';tip.style.left=Math.min(e.clientX-r0.left+14,r0.width-220)+'px';tip.style.top=(e.clientY-r0.top+14)+'px';tip.style.display='block';return}tip.style.display='none';if(!focusSec)setHov(null);return}if(!focusSec)setHov(mode!=='map'&&farPick(h)?P[h].s:null);
+function hover2(e){var h=hit(e);if(seatView){if(h==null||h===seatView.i){tip.style.display='none';return}var rs=view.getBoundingClientRect();tip.innerHTML='<b>'+label(P[h])+'</b><br>'+status(h)+'<br><span style="color:#8dffb9">Клик — сесть сюда</span>';tip.style.left=Math.min(e.clientX-rs.left+14,rs.width-220)+'px';tip.style.top=(e.clientY-rs.top+14)+'px';tip.style.display='block';return}if(h==null){var gp=gapHit();if(gp){var r0=view.getBoundingClientRect();tip.innerHTML='<b>'+(/^[34]/.test(gp.s)?'Ложа ':'Сектор ')+gp.s+', ряд '+gp.r+'</b><br>Места '+gp.a+(gp.b>gp.a?'–'+gp.b:'')+' не продаются<br><span style="color:#9aa3c0">в схеме кассы их нет</span>';tip.style.left=Math.min(e.clientX-r0.left+14,r0.width-220)+'px';tip.style.top=(e.clientY-r0.top+14)+'px';tip.style.display='block';return}tip.style.display='none';if(!focusSec)setHov(null);return}if(!focusSec)setHov(mode!=='map'&&farPick(h)?P[h].s:null);
   if(mode!=='map'&&farPick(h)){var r=view.getBoundingClientRect();tip.innerHTML=secInfo(P[h].s)+'<br><span style="color:#8dffb9">Клик — показать '+(/^[34]/.test(P[h].s)?'ложу':'сектор')+' целиком</span>';tip.style.left=Math.min(e.clientX-r.left+14,r.width-220)+'px';tip.style.top=(e.clientY-r.top+14)+'px';tip.style.display='block';return}showTip(h,e)}
 
 var NEAR=14,lastPick={i:-1,t:0},focusSec=null,hlPrice=null,orbit=false;
@@ -1004,7 +1007,7 @@ function flyFromMap(i){exitSeat(true);var q=P[i],fromFull=mode==='map';if(fromFu
   var nx=Math.min(.5,Math.max(0,((m.right-v.left)+v.width)/v.width-1)),s=goal.look.clone(),dir=s.clone().sub(goal.pos),d=dir.length();dir.normalize();var right=new T.Vector3().crossVectors(dir,new T.Vector3(0,1,0)).normalize();
   goal.look=s.addScaledVector(right,-nx*d*Math.tan(cam.fov*Math.PI/360)*cam.aspect)}
 function showMySeats(){if($('panel').classList.contains('hide')){if(mobile&&!land){$('panel').classList.remove('hide');resize()}else renderFloat()}}
-function pick(e){if(seatView)return;var a=adHit(e),h=hit(e);if(a&&(h==null||a.d<(ray.intersectObject(hitM)[0]||{distance:1e9}).distance)){selAd(a.ad,true);return}if(h!=null){lastPick={i:h,t:performance.now()};if(farPick(h))flySector(P[h].s);else if(seatTiny(h))flyNear(h);else{var n=sel.length;toggleSel(h);if(sel.length>n)showMySeats()}}}
+function pick(e){if(seatView){var hs=hit(e);if(hs!=null&&hs!==seatView.i){last=hs;fromSeat(hs);toast(label(P[hs])+' · вид отсюда')}return}var a=adHit(e),h=hit(e);if(a&&(h==null||a.d<(ray.intersectObject(hitM)[0]||{distance:1e9}).distance)){selAd(a.ad,true);return}if(h!=null){lastPick={i:h,t:performance.now()};if(farPick(h))flySector(P[h].s);else if(seatTiny(h))flyNear(h);else{var n=sel.length;toggleSel(h);if(sel.length>n)showMySeats()}}}
 var holdEnd=0;
 // места, которые продаются только вместе (grp); в кассе ЦСКА таких нет — проверки оставлены для общего кода подбора
 function nPlaces(n){var a=n%10,b=n%100;return n+(a===1&&b!==11?' место':a>1&&a<5&&(b<12||b>14)?' места':' мест')}
