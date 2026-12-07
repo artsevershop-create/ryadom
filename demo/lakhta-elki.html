@@ -537,11 +537,15 @@ var treadM=new T.MeshStandardMaterial({color:0x8d8f93,roughness:.9}),woodFront=n
 var steps=new T.InstancedMesh(stepGeo,new T.MeshStandardMaterial({color:new T.Color('#26282c').convertSRGBToLinear(),roughness:.9}),tierP.length);
 tierP.forEach(function(q,i){dm.position.set(q.x-Math.sin(q.f)*.15,0,q.z-Math.cos(q.f)*.15);dm.rotation.set(0,q.f,0);dm.scale.set(.62,q.y,1.05);dm.updateMatrix();steps.setMatrixAt(i,dm.matrix)});scene.add(steps);
 var glassMat=new T.MeshStandardMaterial({color:0x9fd3ff,transparent:true,opacity:.22,roughness:.1,side:T.DoubleSide});
-var railM=new T.MeshStandardMaterial({color:0x3b3d42,metalness:.6,roughness:.4});
+var railM=new T.MeshStandardMaterial({color:0x17181b,metalness:0,roughness:.75});   // тёмный металл, как на фото IMG_0349/0360
 var railP=P.filter(function(q){return q.sofa==null&&/Трибуна/.test(q.s)&&(q.r===1||q.r===6)});
 var rGeo=new T.BoxGeometry(.6,.05,.05);rGeo.translate(0,1,0);var pGeo=new T.BoxGeometry(.04,1,.04);pGeo.translate(.28,.5,0);
 var rails=new T.InstancedMesh(rGeo,railM,railP.length),posts=new T.InstancedMesh(pGeo,railM,railP.length);
-railP.forEach(function(q,i){dm.position.set(q.x+Math.sin(q.f)*.62,q.y,q.z+Math.cos(q.f)*.62);dm.rotation.set(0,q.f,0);dm.scale.set(1,1,1);dm.updateMatrix();rails.setMatrixAt(i,dm.matrix);posts.setMatrixAt(i,dm.matrix)});scene.add(rails);scene.add(posts);
+// как на фото: стойки примерно через полтора метра, перед первым рядом ещё средняя и нижняя перекладины
+var Z0=new T.Matrix4().makeScale(0,0,0),row1=railP.filter(function(q){return q.r===1}),bars=new T.InstancedMesh(rGeo,railM,row1.length*2);
+railP.forEach(function(q,i){dm.position.set(q.x+Math.sin(q.f)*.62,q.y,q.z+Math.cos(q.f)*.62);dm.rotation.set(0,q.f,0);dm.scale.set(1,1,1);dm.updateMatrix();rails.setMatrixAt(i,dm.matrix);posts.setMatrixAt(i,q.p%3===1?dm.matrix:Z0)});
+row1.forEach(function(q,i){[.52,.06].forEach(function(h,k){dm.position.set(q.x+Math.sin(q.f)*.62,q.y+h-1,q.z+Math.cos(q.f)*.62);dm.rotation.set(0,q.f,0);dm.scale.set(1,1,1);dm.updateMatrix();bars.setMatrixAt(i*2+k,dm.matrix)})});
+scene.add(rails);scene.add(posts);scene.add(bars);
 var fronts=P.filter(function(q){return q.sofa==null&&/Ложа/.test(q.s)&&q.r===1});
 var gGeo=new T.BoxGeometry(.62,1,.12);gGeo.translate(0,.5,0);var gl=new T.InstancedMesh(gGeo,new T.MeshStandardMaterial({color:new T.Color('#101216').convertSRGBToLinear(),roughness:.12,metalness:.5}),fronts.length);
 fronts.forEach(function(q,i){dm.position.set(q.x+Math.sin(q.f)*.62,q.y,q.z+Math.cos(q.f)*.62);dm.rotation.set(0,q.f,0);dm.scale.set(1,.95,1);dm.updateMatrix();gl.setMatrixAt(i,dm.matrix)});scene.add(gl);
