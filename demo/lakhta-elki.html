@@ -315,6 +315,9 @@ svg.map text{font-family:var(--font-body);pointer-events:none}
 /* крупное окошко схемы по ⤢ (только компьютер) */
 #miniBig{display:none}
 @media (min-width:821px) and (min-height:501px){#miniBig{display:inline-grid}#mini.win,#mini.win.big{width:min(560px,46%)!important}#mini.win #miniSvg{max-height:60vh!important}}
+
+/* темп выступления убран (просьба 07.12): номер всегда идёт в обычном темпе */
+#showCtl{display:none!important}
 </style>
 </head>
 <body>
@@ -794,9 +797,14 @@ for(var i=0;i<24;i++){var a=i/24*Math.PI*2,p=polar(a,WA*.975,WB*.975);dm.positio
     // стойки у каждой ступени, поручень и средняя перекладина по уклону
     flights.forEach(function(fl){fl.forEach(function(s){s.forEach(function(p,i){SRAIL.push([V3(p[0],p[1],p[2]),V3(p[0],p[1]+.92,p[2]),.016]);
       if(i){var o=s[i-1];SRAIL.push([V3(o[0],o[1]+.92,o[2]),V3(p[0],p[1]+.92,p[2]),.024]);SRAIL.push([V3(o[0],o[1]+.45,o[2]),V3(p[0],p[1]+.45,p[2]),.012])}})})})});
+  var FLOOR=[],FMARK=[];AIS.forEach(function(q){if(!q.low)return;var L=q.axis[0],w=Math.min(1.1,q.w[0]),th=Math.atan2(L.ux,L.uz),c=onAxis(L,function(a){return rowIn(1,a)}),h=H5(1),n=Math.max(2,Math.round(h/.2)),d=.3;
+    for(var k=1;k<n;k++){var y=h*k/n,m=(n-k)*d-d/2,cx=c[0]+L.ux*m,cz=c[1]+L.uz*m;FLOOR.push([cx,y/2,cz,th,w,y,d]);[-1,1].forEach(function(sd){var o=sd*w*.3;FMARK.push([cx+L.ux*(d/2-.03)-L.uz*o,y+.004,cz+L.uz*(d/2-.03)+L.ux*o,th,.16,.01,.05])})}
+    [-1,1].forEach(function(sd){var o=sd*(w/2+.04),bx=c[0]+L.ux*(n-1)*d-L.uz*o,bz=c[1]+L.uz*(n-1)*d+L.ux*o,tx=c[0]-L.uz*o,tz=c[1]+L.ux*o;
+      SRAIL.push([V3(bx,0,bz),V3(bx,.95,bz),.018],[V3(tx,h,tz),V3(tx,h+.92,tz),.018],[V3(bx,.95,bz),V3(tx,h+.92,tz),.022],[V3(bx,.5,bz),V3(tx,h+.45,tz),.012])})});
+  window.FLOORSTAIRS=FLOOR.length;
   (function(){var im=new T.InstancedMesh(new T.CylinderGeometry(1,1,1,6),barM,SRAIL.length),o=new T.Object3D(),up=new T.Vector3(0,1,0);SRAIL.forEach(function(q,i){o.position.copy(q[0]).add(q[1]).multiplyScalar(.5);o.quaternion.setFromUnitVectors(up,q[1].clone().sub(q[0]).normalize());o.scale.set(q[2],q[0].distanceTo(q[1]),q[2]);o.updateMatrix();im.setMatrixAt(i,o.matrix)});scene.add(im)})();
   function inst(list,mat){var im=new T.InstancedMesh(bxG,mat,list.length);list.forEach(function(s,i){dm.position.set(s[0],s[1],s[2]);dm.rotation.set(0,s[3],0);dm.scale.set(s[4],s[5],s[6]);dm.updateMatrix();im.setMatrixAt(i,dm.matrix)});dm.scale.set(1,1,1);scene.add(im)}
-  inst(blocks,[upM,upM,stairTop,upM,upM,upM]);inst(nos,noseB);
+  inst(blocks,[upM,upM,stairTop,upM,upM,upM]);inst(nos,noseB);if(FLOOR.length){inst(FLOOR,lin('#151618',{roughness:.95}));inst(FMARK,lin('#ff5a14',{roughness:.6}))}
   // верхние ряды 6–8 за сценой: по плану есть, на Яндексе не продаются
   var US=[];for(var r=6;r<=8;r++){var a=60.5*DG;while(a<207.5*DG){var R=rowR(r,a);if(!AIS.some(function(s){return Math.abs(norm(a-s.ang(r)))*R<.9})){var n=dirAt(a,r);US.push([Math.cos(a)*R,H5(r),Math.sin(a)*R,Math.atan2(n[0],n[1])])}a+=.535/R}}
   [[.55,0],[1.25,0]].forEach(function(o){var a=65*DG;while(a<204*DG){var R=rowR(8,a)+1.6+o[0],w=polar(a,WA*.985,WB*.985);if(Math.hypot(w[0],w[1])-R>.35){var k=((a-64*DG)*(rowR(8,a)+1.5)/4.4)%1;if(k>.14&&k<.86){var n=dirAt(a,8);US.push([Math.cos(a)*R,H5(8)+.4,Math.sin(a)*R,Math.atan2(n[0],n[1])])}}a+=.56/R}});
