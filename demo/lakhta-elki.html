@@ -217,7 +217,7 @@ svg.map text{font-family:var(--font-body);pointer-events:none}
   #mbar.on{left:6px!important;right:6px!important;bottom:90px!important;padding:3px 4px 3px 12px!important;font-size:13px!important}#mbar .btn{height:34px!important;min-height:34px!important;padding:0 18px!important}
   #fxMenu{bottom:90px!important}#view.hasSel #fxMenu{bottom:136px!important}
   #showCtl{right:6px!important;bottom:90px!important;padding:3px 4px 3px 8px!important}#view.hasSel #showCtl{bottom:136px!important}#showCtl button{min-height:30px!important}
-  #mini{top:46px!important;left:6px!important;width:min(calc(100% - 52px),29vh)!important;padding:4px!important}#mini.min{width:auto!important}#miniSvg{max-height:21vh!important;margin:0 auto}#mini .ft{display:none!important}
+  #mini{top:46px!important;left:6px!important;width:min(calc(100% - 52px),18vh,150px)!important;padding:4px!important}#mini.min{width:auto!important}#miniSvg{max-height:21vh!important;margin:0 auto}#mini .ft{display:none!important}
   #mini.big{width:calc(100% - 52px)!important}#mini.big #miniSvg{height:33vh!important;max-height:33vh!important}#mini.big.min #miniSvg{display:none}
   .brand{padding:7px 12px!important;font-size:12px!important}#rdCtaSlot:empty{display:none}
   #mini .hd{font-size:9.5px!important;margin-bottom:2px!important}#mini .hd button{width:32px!important;height:30px!important}#mini .hd #miniAll{width:auto!important}
@@ -257,9 +257,9 @@ svg.map text{font-family:var(--font-body);pointer-events:none}
 }
 @media (max-width:820px) and (orientation:portrait){
  #fxBar{right:calc(50% + 2px)!important;bottom:4px!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
- #view.mapOn #fxBar{right:6px!important}
+ #view.mapOn #fxBar{right:calc(50% + 2px)!important}
  #dock{left:calc(50% + 2px)!important;right:6px!important;bottom:4px!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;padding:0!important;gap:4px!important;background:none!important;border:0!important;overflow:visible!important;backdrop-filter:none!important}
- #view.mapOn #dock{display:none!important}
+ #view.mapOn #dock{display:grid!important;grid-template-columns:1fr!important}#view.mapOn #dock [data-p]{display:none!important}
  #dock button{height:42px!important;min-height:42px!important;border-radius:11px!important;border:1px solid #ffffff2b!important;background:#0b0a10e0!important;padding:0 2px!important;font-size:11.5px!important;white-space:normal!important;line-height:1.12!important}
  #dock button.on{background:var(--accent)!important;color:var(--accent-ink)!important;border-color:var(--accent)!important}
  #mbar.on{bottom:50px!important}
@@ -311,6 +311,10 @@ svg.map text{font-family:var(--font-body);pointer-events:none}
  #freeKey{display:none!important}
  #rotL,#rotR{display:none!important}
 }
+
+/* крупное окошко схемы по ⤢ (только компьютер) */
+#miniBig{display:none}
+@media (min-width:821px) and (min-height:501px){#miniBig{display:inline-grid}#mini.win,#mini.win.big{width:min(560px,46%)!important}#mini.win #miniSvg{max-height:60vh!important}}
 </style>
 </head>
 <body>
@@ -318,8 +322,8 @@ svg.map text{font-family:var(--font-body);pointer-events:none}
  <div id="view">
   <canvas id="c"></canvas>
   <div id="loading">Строим зал…</div>
-  <div id="vm" class="glass"><button data-m="3d">3D</button><button data-m="mix" class="on">3D + схема</button><button data-m="map">Схема</button></div>
-  <div id="mini" class="glass"><div class="hd">Схема зала <button id="miniAll" hidden>Весь зал</button><button id="miniX" title="Свернуть">–</button></div><svg class="map" id="miniSvg"></svg><div class="ft">Нажмите на зал — приблизится и покажет номера. Колесо или два пальца — масштаб.</div></div>
+  <div id="vm" class="glass"><button data-m="3d">3D</button><button data-m="mix" class="on">3D + схема</button></div>
+  <div id="mini" class="glass"><div class="hd">Схема зала <button id="miniAll" hidden>Весь зал</button><button id="miniBig" title="Крупнее">⤢</button><button id="miniX" title="Свернуть">–</button></div><svg class="map" id="miniSvg"></svg><div class="ft">Нажмите на зал — приблизится и покажет номера. Колесо или два пальца — масштаб.</div></div>
   <div id="mapFull" class="glass"><div class="hd">Схема: нажмите на сектор, место или вход</div><button id="mapBack" class="btn" hidden>← Весь зал</button><div id="mapWrap"><svg class="map" id="fullSvg"></svg></div><div class="ft">Зелёные метки — входы-выходы: 1–6 наверху лестниц между секторами, 7–8 проходы в партер. Синие линии — экраны по бокам сцены. Серые места заняты. Секторы, где ничего не продаётся, не показаны.</div></div>
   <button id="fs" class="glass">⛶ На весь экран</button>
   <button id="panelToggle" title="Показать или скрыть панель с билетами">Скрыть панель <i>▸</i></button>
@@ -357,7 +361,7 @@ svg.map text{font-family:var(--font-body);pointer-events:none}
   <div id="hint"><div class="box"><h2>Как пользоваться моделью</h2><div class="note">Это живая 3D-модель Лахта Холла в конфигурации «Ёлки 2026»: её можно крутить, приближать и садиться в любое кресло.</div>
    <div class="hg"><div><b>Вид из кресла</b><span>Двойной клик по месту: сцена глазами зрителя</span></div><div><b>Вращать</b><span>Зажмите левую кнопку мыши и тяните или нажимайте ↺ ↻ справа</span></div><div><b>Сдвинуть влево-вправо</b><span>Правая кнопка мыши (или Shift + левая) и тяните; на телефоне — двумя пальцами</span></div>
     <div><b>Приблизить</b><span>Колесо мыши или кнопки + и −</span></div><div><b>Выбрать место</b><span>Клик по креслу подлетает к нему, вблизи клик выбирает место</span></div>
-    <div><b>Схема</b><span>Режимы «3D + схема» и «Схема» слева вверху</span></div><div><b>Панель с билетами</b><span>Сеанс, цены, секторы, входы и оплата. Кнопка «Панель» справа убирает её, выбранные места остаются поверх зала</span></div><div><b>★ Подобрать места</b><span>Число людей, зона и цена: до четырёх лучших вариантов рядом</span></div><div><b>Выступление и спецэффекты</b><span>Шоу на сцене, снег, лучи, дым, искры, конфетти</span></div><div><b>Цвета зала</b><span>Кнопка 🎨: цены или настоящие цвета кресел</span></div></div>
+    <div><b>Схема</b><span>«3D + схема» слева вверху; ⤢ в углу окошка делает схему крупнее</span></div><div><b>Панель с билетами</b><span>Сеанс, цены, секторы, входы и оплата. Кнопка «Панель» справа убирает её, выбранные места остаются поверх зала</span></div><div><b>★ Подобрать места</b><span>Число людей, зона и цена: до четырёх лучших вариантов рядом</span></div><div><b>Выступление и спецэффекты</b><span>Шоу на сцене, снег, лучи, дым, искры, конфетти</span></div><div><b>Цвета зала</b><span>Кнопка 🎨: цены или настоящие цвета кресел</span></div></div>
    <div class="row2" style="justify-content:space-between"><span class="note">Подсказку всегда можно открыть кнопкой «?»</span><button class="btn pri" id="hintOk">Понятно, смотрим</button></div></div></div>
   <div id="modal"><div class="box" id="mBody"></div></div>
  </div>
@@ -537,7 +541,7 @@ var treadM=new T.MeshStandardMaterial({color:0x8d8f93,roughness:.9}),woodFront=n
 var steps=new T.InstancedMesh(stepGeo,new T.MeshStandardMaterial({color:new T.Color('#26282c').convertSRGBToLinear(),roughness:.9}),tierP.length);
 tierP.forEach(function(q,i){dm.position.set(q.x-Math.sin(q.f)*.15,0,q.z-Math.cos(q.f)*.15);dm.rotation.set(0,q.f,0);dm.scale.set(.62,q.y,1.05);dm.updateMatrix();steps.setMatrixAt(i,dm.matrix)});scene.add(steps);
 var glassMat=new T.MeshStandardMaterial({color:0x9fd3ff,transparent:true,opacity:.22,roughness:.1,side:T.DoubleSide});
-var railM=new T.MeshStandardMaterial({color:0x17181b,metalness:0,roughness:.75});   // тёмный металл, как на фото IMG_0349/0360
+var railM=new T.MeshStandardMaterial({color:0x111214,metalness:0,roughness:.9,envMapIntensity:.15});   // тёмный металл, как на фото IMG_0349/0360
 var railP=P.filter(function(q){return q.sofa==null&&/Трибуна/.test(q.s)&&(q.r===1||q.r===6)});
 var rGeo=new T.BoxGeometry(.6,.05,.05);rGeo.translate(0,1,0);var pGeo=new T.BoxGeometry(.04,1,.04);pGeo.translate(.28,.5,0);
 var rails=new T.InstancedMesh(rGeo,railM,railP.length),posts=new T.InstancedMesh(pGeo,railM,railP.length);
@@ -989,6 +993,7 @@ function setMode(m){mode=m;[].forEach.call(document.querySelectorAll('#vm button
 // «Схема» всегда открывается со всем залом; крупный вид с номерами — по нажатию на нужное место
 [].forEach.call(document.querySelectorAll('#vm button'),function(b){b.onclick=function(){if(b.dataset.m==='map')mFit=true;setMode(b.dataset.m)}});
 document.querySelector('#mini .hd').addEventListener('click',function(e){if($('mini').classList.contains('min')&&e.target.id!=='miniX')$('miniX').click()});
+$('miniBig').onclick=function(e){e.stopPropagation();var w=$('mini').classList.toggle('win');this.textContent=w?'⤡':'⤢';this.title=w?'Меньше':'Крупнее';setTimeout(miniApply,60)};
 $('miniX').onclick=function(){$('mini').classList.toggle('min');this.textContent=$('mini').classList.contains('min')?'+':'–'};
 
 /* ---------- камера ---------- */
@@ -1000,7 +1005,7 @@ function secCenter(name,row){var a=P.filter(function(q){return q.s===name&&(!row
 var board=0;
 // обзор: подбираем центр и расстояние, чтобы все места и сцена попали в кадр
 var fitCam=new T.PerspectiveCamera(55,1,.1,400);
-function fitOver(){sph.th=Math.PI/2;sph.ph=.68;tgt.set(3,0,1);var pt=P.filter(function(q,i){return i%3===0}).map(function(q){return new T.Vector3(q.x,q.y+1,q.z)}).concat(D.stage.map(function(p){return new T.Vector3(p[0],stH,p[1])})),v=new T.Vector3();for(var i=0;i<24;i++){var fa=i/24*Math.PI*2,fr=rowR(8,fa)+2;pt.push(new T.Vector3(Math.cos(fa)*fr,5,Math.sin(fa)*fr))}fitCam.aspect=cam.aspect;fitCam.updateProjectionMatrix();
+function fitOver(){sph.th=Math.PI/2;sph.ph=cam.aspect<.9?.42:.68;tgt.set(3,0,1);var pt=P.filter(function(q,i){return i%3===0}).map(function(q){return new T.Vector3(q.x,q.y+1,q.z)}).concat(D.stage.map(function(p){return new T.Vector3(p[0],stH,p[1])})),v=new T.Vector3();for(var i=0;i<24;i++){var fa=i/24*Math.PI*2,fr=rowR(8,fa)+2;pt.push(new T.Vector3(Math.cos(fa)*fr,5,Math.sin(fa)*fr))}fitCam.aspect=cam.aspect;fitCam.updateProjectionMatrix();
   function ext(){fitCam.position.set(tgt.x,tgt.y+sph.r*Math.cos(sph.ph),tgt.z+sph.r*Math.sin(sph.ph));fitCam.lookAt(tgt);fitCam.updateMatrixWorld();var e=[9,-9,9,-9];pt.forEach(function(p){v.copy(p).project(fitCam);e[0]=Math.min(e[0],v.x);e[1]=Math.max(e[1],v.x);e[2]=Math.min(e[2],v.y);e[3]=Math.max(e[3],v.y)});return e}
   for(sph.r=34;sph.r<89;sph.r+=1){for(var k=0;k<3;k++){var e=ext(),h=sph.r*Math.tan(27.5*Math.PI/180);tgt.x+=(e[0]+e[1])/2*h*cam.aspect;tgt.z-=((e[2]+e[3])/2-.02)*h/Math.cos(sph.ph)}e=ext();if(e[0]>-.96&&e[1]<.96&&e[2]>-.66&&e[3]<.86)break}}
 var overAuto=false;   // обзор не трогали руками — при смене размера окна подгоняем под кадр
