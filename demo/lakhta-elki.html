@@ -201,6 +201,7 @@ svg.map text{font-family:var(--font-body);pointer-events:none}
 @media (max-height:500px) and (orientation:landscape) and (min-width:821px){#panel{width:min(340px,40%)!important}}
 @media (max-width:360px){#fxBar button{font-size:10.5px!important;letter-spacing:-.02em;padding:0!important}}
 /* темп во время выступления */
+#actName{position:absolute;left:50%;top:62px;transform:translateX(-50%);z-index:4;padding:6px 14px;border-radius:20px;background:rgba(10,12,20,.74);border:1px solid #ffffff22;color:#ffd9a0;font-size:13px;font-weight:600;pointer-events:none;white-space:nowrap;max-width:calc(100% - 140px);overflow:hidden;text-overflow:ellipsis}#actName[hidden]{display:none}#actName i{font-style:normal;color:#cfd3dc;font-weight:500}@media (max-width:820px){#actName{top:auto;bottom:200px;font-size:12px;max-width:calc(100% - 24px)}#view.hasSel #actName{bottom:250px}#actName i{display:none}}@media (max-height:500px) and (orientation:landscape){#actName{top:auto;bottom:96px}}#view.mapOn #actName{display:none}
 #showCtl{position:absolute;right:64px;bottom:112px;z-index:4;padding:5px 6px 5px 10px;display:flex;gap:4px;align-items:center;font-size:11.5px;color:var(--mute);max-width:calc(100% - 20px)}#showCtl[hidden]{display:none}
 #showCtl button{border:1px solid var(--line);background:#ffffff10;color:var(--fg);border-radius:8px;cursor:pointer;font:600 12px var(--font-body);min-height:30px;padding:0 9px}
 #showCtl button.on{background:#f0b94a;border-color:#f0b94a;color:#1c1405}
@@ -427,7 +428,7 @@ svg.map text{font-family:var(--font-body);pointer-events:none}
   <button id="aiBtn" class="glass" title="Помощник: ответит на вопросы и подберёт места">💬 <span>Помощник</span></button>
   <div id="aiChat" class="glass" hidden role="dialog" aria-label="Помощник по билетам"><div class="aiHd"><b>Помощник по билетам</b><button id="aiX" title="Закрыть">✕</button></div><div id="aiLog" aria-live="polite"></div><div id="aiChips"></div><form id="aiForm" autocomplete="off"><input id="aiIn" maxlength="400" placeholder="Спросите о местах, ценах, покупке"><button class="btn pri" id="aiSend" title="Отправить">➤</button></form></div>
   <div id="freeKey" class="glass" hidden><i></i>Голубые — свободные, серые — заняты</div>
-  <div id="showCtl" class="glass" role="group" aria-label="Темп выступления" hidden><span>Темп</span><button data-tempo="0.45" aria-pressed="false">Медленно</button><button data-tempo="1" class="on" aria-pressed="true">Обычно</button><button data-tempo="1.7" aria-pressed="false">Быстро</button></div>
+  <div id="actName" hidden></div><div id="showCtl" class="glass" role="group" aria-label="Темп выступления" hidden><span>Темп</span><button data-tempo="0.45" aria-pressed="false">Медленно</button><button data-tempo="1" class="on" aria-pressed="true">Обычно</button><button data-tempo="1.7" aria-pressed="false">Быстро</button></div>
   <div id="fxMenu" class="glass"><b>Спецэффекты</b><div class="g"><button data-fx="beams">🔦 Лучи</button><button data-fx="smoke">🌫 Дым</button><button data-fx="sparks">🎇 Искры</button><button data-fx="color">🌈 Цветной свет</button><button data-fx="confetti">🎉 Конфетти</button><button data-all="1">Включить все</button><button data-all="0">Выключить</button></div></div>
   <div id="dock" class="glass">
    <button id="seatBtn">Вид из кресла</button>
@@ -783,7 +784,7 @@ function adTex(t){return canvasTex(360,512,function(g,w,h){g.fillStyle='#14121c'
 var POSTERS=[],ADS=[];
 function wallBoard(ang,tex,arr){var a=ang*Math.PI/180,p=polar(a,WA*.97,WB*.97),yy=WIN1+1.45,m=new T.Mesh(new T.PlaneGeometry(2.1,2.9),new T.MeshBasicMaterial({map:tex}));m.position.set(p[0],yy,p[1]);m.lookAt(0,yy,0);scene.add(m);m.userData.board=arr===POSTERS?'poster':'ad';arr.push(m)}
 // бегущая строка: светодиодная лента по поясу стены над ложами (вместо афиш)
-var TICKSIDE=T.BackSide;var TICK='Голос Белого царства  ·  музыкально-цирковая сказка 0+  ·  Лахта Холл  ·  26 декабря – 10 января  ·  ';
+var TICKSIDE=T.BackSide;var TICK='ГОЛОС БЕЛОГО ЦАРСТВА  ·  музыкально-цирковая сказка 0+  ·  Лахта Холл  ·  26 декабря – 10 января  ·  ';
 var tickTex=canvasTex(4096,128,function(g,w,h){g.fillStyle='#05070c';g.fillRect(0,0,w,h);g.textBaseline='middle';var fs=76;g.font='700 '+fs+'px Onest,system-ui,sans-serif';var tw=g.measureText(TICK).width;g.save();g.scale(w/tw,1);g.fillStyle='#ffc857';g.fillText(TICK,0,h/2+4);g.restore();
   g.fillStyle='rgba(0,0,0,.32)';for(var x=0;x<w;x+=6)g.fillRect(x,0,1,h);for(var y=0;y<h;y+=6)g.fillRect(0,y,w,1)});
 tickTex.wrapS=T.RepeatWrapping;
@@ -1424,9 +1425,16 @@ function artist(c1,c2,k){var g=new T.Group(),m1=new T.MeshStandardMaterial({colo
   function limb(x,y,len,rad,mat){var p=new T.Group();p.position.set(x,y,0);var l=new T.Mesh(new T.CylinderGeometry(rad,rad*.75,len,8),mat);l.position.y=-len/2;p.add(l);g.add(p);return p}
   g.userData={aL:limb(-.19,1.36,.6,.05,sk),aR:limb(.19,1.36,.6,.05,sk),lL:limb(-.08,.8,.8,.065,m2),lR:limb(.08,.8,.8,.065,m2)};g.scale.setScalar(k||1.12);showG.add(g);return g}
 var ACR=[],ACN=[['#e5484d','#f0c24a'],['#4ea1ff','#e8f1ff'],['#e85ca7','#8b89f1'],['#f0b94a','#9c2ea0'],['#3ddc84','#e8fff2'],['#c9d6ff','#6a62e0']];ACN.forEach(function(c){ACR.push(artist(c[0],c[1]))});
-var DAN=[0,1,2,3].map(function(i){return artist(i%2?'#ffffff':'#bfe0ff','#7fb4e8')}),JUG=artist('#f5a623','#1d2a52',1.2),AER=artist('#f4f7ff','#c43f6f',1.05),hoop=new T.Mesh(new T.TorusGeometry(1.05,.045,8,48),new T.MeshStandardMaterial({color:0xe8eaf0,metalness:.8,roughness:.25,emissive:0x445066}));showG.add(hoop);
+var DAN=[0,1,2,3].map(function(i){return artist(i%2?'#ffffff':'#bfe0ff','#7fb4e8')}),JUG=artist('#8d939e','#3a3f4a',1.2),AER=artist('#ff8a3d','#c8331e',1.05),hoop=new T.Mesh(new T.TorusGeometry(1.05,.045,8,48),new T.MeshStandardMaterial({color:0xe8eaf0,metalness:.8,roughness:.25,emissive:0x445066}));showG.add(hoop);
 // колесо с артисткой: стоит на полу посреди круглой площадки; группа крутится вокруг точки опоры, поэтому низ не отрывается
 var WHEEL=new T.Group(),wTilt=new T.Group(),WR=1.05;showG.add(WHEEL);WHEEL.add(wTilt);wTilt.add(hoop);wTilt.add(AER);hoop.position.set(0,WR+.045,0);AER.position.set(0,.1,0);
+// герои сказки: Матвей и Искринка с Книгой, Вьюга со свитой, гимнастка на трости (Гуси-Лебеди), Снегурочка
+var KID1=artist('#d84a4a','#2b3a6b',.86),KID2=artist('#9fd8ff','#ffffff',.82),BOOK=new T.Mesh(new T.BoxGeometry(.62,.05,.44),new T.MeshStandardMaterial({color:0xfff3d6,emissive:0xffc46b,emissiveIntensity:1.2}));showG.add(BOOK);
+var VYU=artist('#e8f4ff','#5aa7e8',1.3),GOR=artist('#3b4250','#1b1f29',1.65),SHO=artist('#6b6f80','#2c2f3a',.95),SNEG=artist('#cfe8ff','#3d7fd0',1.12);
+var CANE=new T.Mesh(new T.CylinderGeometry(.035,.05,1.6,10),new T.MeshStandardMaterial({color:0xd9dde6,metalness:.8,roughness:.3}));showG.add(CANE);var CAN=artist('#ffffff','#dfe8f5',1);
+var ACTS=[],ALLACT=[],ACTLEN=14,actK=-1;function initActs(){if(ACTS.length)return;ACTS=[{n:'Матвей и волшебная Книга',c:'#ffd29a',on:[KID1,KID2,BOOK].concat(DAN)},{n:'Вьюга и её свита: Горыня и Шорох',c:'#8fc6ff',on:[VYU,GOR,SHO].concat(DAN)},{n:'Гуси-Лебеди: стойка на трости',c:'#e6f0ff',on:[CANE,CAN].concat(DAN)},{n:'Серый Волк',c:'#ffb36b',on:[JUG].concat(JB)},{n:'Жар-птица',c:'#ff7a3d',on:[WHEEL]},{n:'Финал: Снегурочка и все герои',c:null,on:ACR.concat(DAN,[KID1,KID2,SNEG,JUG],JB)}];ACTS.forEach(function(a){a.on.forEach(function(o){if(ALLACT.indexOf(o)<0)ALLACT.push(o)})})}
+function setAct(k){initActs();actK=k;ALLACT.forEach(function(o){o.visible=k>=0&&ACTS[k].on.indexOf(o)>=0});var el=$('actName');if(k<0){el.hidden=true;return}el.hidden=false;el.innerHTML='<i>Номер '+(k+1)+' из '+ACTS.length+' · </i>'+ACTS[k].n}
+function face(g,yaw){g.rotation.set(0,yaw,0)}
 // темп выступления выбирает зритель
 var showSpeed=1,showT=0;
 var JB=[];for(var i=0;i<5;i++){var b=new T.Mesh(new T.SphereGeometry(.1,12,10),new T.MeshBasicMaterial({color:new T.Color(CFC[i]).convertSRGBToLinear(),toneMapped:false}));showG.add(b);JB.push(b)}
@@ -1434,18 +1442,30 @@ function pose(g,t,sp){var u=g.userData;u.lL.rotation.x=Math.sin(t*sp)*.7;u.lR.ro
 var hue=new T.Color();
 function fxStep(dt){fxT+=dt;var want=showOn?1:0;dimK+=(want-dimK)*Math.min(1,dt*2.2);if(Math.abs(want-dimK)<.002)dimK=want;
   houseL.forEach(function(h){h.l.intensity=h.v});R.toneMappingExposure=.66;showSpot.intensity=2.6*dimK;spot.intensity=.7+.5*dimK;
-  if(FX.color){hue.setHSL((fxT*.06)%1,.85,.6);spot.color.copy(hue);showSpot.color.copy(hue)}else{spot.color.set(0xfff1dd);showSpot.color.set(0xfff2dd)}
+  if(showOn&&actK>=0&&ACTS[actK].c){spot.color.set(ACTS[actK].c);showSpot.color.set(ACTS[actK].c)}else if(FX.color){hue.setHSL((fxT*.06)%1,.85,.6);spot.color.copy(hue);showSpot.color.copy(hue)}else{spot.color.set(0xfff1dd);showSpot.color.set(0xfff2dd)}
   crowdU.uT.value=fxT;crowdU.uA.value=dimK;
   snow.visible=!!FX.snow;if(FX.snow&&dt){for(var i=0;i<SN;i++){var y=snP.getY(i)-dt*(.7+(i%7)*.09);if(y<.1)y=15;snP.setXYZ(i,snP.getX(i)+Math.sin(fxT*.8+i)*dt*.25,y,snP.getZ(i))}snP.needsUpdate=true}
   beamsG.visible=!!FX.beams;if(FX.beams)BM.forEach(function(b,i){var a=b.userData.a;b.rotation.set(Math.sin(a)*-.35+Math.sin(fxT*.7+i)*.28,0,Math.cos(a)*-.35*-1+Math.cos(fxT*.6+i*1.4)*.28);if(FX.color){hue.setHSL((fxT*.05+i*.1)%1,.8,.65);b.material.color.copy(hue)}else b.material.color.set(i%2?0xbfd8ff:0xffe2b8)});
   smokeG.visible=!!FX.smoke;if(FX.smoke)smokeG.children.forEach(function(s){var u=s.userData;u.a+=dt*u.v;s.position.set(RC[0]+Math.cos(u.a)*u.r,stH+.4+u.h+Math.sin(fxT*.3+u.r)*.2,RC[1]+Math.sin(u.a)*u.r)});
   sparks.visible=!!FX.sparks;if(FX.sparks&&dt){for(var i=0;i<SPN;i++){var o=spV[i],a=o.e/6*6.283;o.t+=dt;if(o.t>1.15)spNew(o);spP.setXYZ(i,RC[0]+Math.cos(a)*(RC[2]-.25)+o.vx*o.t*.7,Math.max(stH,stH+o.vy*o.t-5.2*o.t*o.t),RC[1]+Math.sin(a)*(RC[2]-.25)+o.vz*o.t*.7)}spP.needsUpdate=true}
   conf.visible=FX.confetti>0;if(FX.confetti>0&&dt){FX.confetti-=dt;cf.forEach(function(o,i){o.vy-=dt*4.2;if(o.vy<-1.3)o.vy=-1.3;o.vx*=1-dt*.5;o.vz*=1-dt*.5;o.x+=o.vx*dt;o.y+=o.vy*dt;o.z+=o.vz*dt;o.r+=o.w*dt;if(o.y<.06){o.y=.06;o.vx=o.vz=o.w=0}dm.position.set(o.x,o.y,o.z);dm.rotation.set(o.r,o.r*.7,o.r*.3);dm.scale.set(1,1,1);dm.updateMatrix();conf.setMatrixAt(i,dm.matrix)});conf.instanceMatrix.needsUpdate=true;if(FX.confetti<=0){FX.confetti=0;fxUI()}}
-  showG.visible=showOn;if(showOn){showT+=dt*showSpeed;var s=showT;
+  showG.visible=showOn;if(!showOn&&actK>=0)setAct(-1);if(showOn){showT+=dt*showSpeed;initActs();var s=showT,ak=Math.floor(s/ACTLEN)%ACTS.length;if(ak!==actK)setAct(ak);var fy=Math.atan2(-dirX,-dirZ),fx=RC[0]+dirX*.6,fz=RC[1]+dirZ*.6;
+    // 1: дети поют, Книга светится и парит между ними
+    [KID1,KID2].forEach(function(g,i){var sd=i?.55:-.55;g.position.set(fx-dirZ*sd,stH,fz+dirX*sd);face(g,fy+(i?-.25:.25));var u=g.userData;u.lL.rotation.set(0,0,0);u.lR.rotation.set(0,0,0);u.aL.rotation.set(-.4-Math.sin(s*2.2+i)*.25,0,-.5);u.aR.rotation.set(-1.9-Math.sin(s*1.7+i)*.15,0,.15)});
+    BOOK.position.set(fx+dirX*.2,stH+1.7+Math.sin(s*1.6)*.12,fz+dirZ*.2);BOOK.rotation.set(Math.sin(s)*.25,s*.7,0);
+    // 2: Вьюга кружится на круглой площадке, рядом Горыня и Шорох
+    VYU.position.set(RC[0],stH,RC[1]);face(VYU,s*1.2);var v=VYU.userData;v.aL.rotation.set(0,0,-1.5-Math.sin(s*2)*.3);v.aR.rotation.set(0,0,1.5+Math.sin(s*2)*.3);v.lL.rotation.set(0,0,0);v.lR.rotation.set(0,0,0);
+    GOR.position.set(RC[0]+dirX*2.6-dirZ*1.8,stH,RC[1]+dirZ*2.6+dirX*1.8);face(GOR,fy);var gu=GOR.userData;gu.aL.rotation.set(0,0,-.5-Math.abs(Math.sin(s*1.2))*.9);gu.aR.rotation.set(0,0,.5+Math.abs(Math.sin(s*1.2))*.9);gu.lL.rotation.set(0,0,-.2);gu.lR.rotation.set(0,0,.2);
+    var sa=s*.9;SHO.position.set(RC[0]+Math.cos(sa)*2.2,stH,RC[1]+Math.sin(sa)*2.2);face(SHO,-sa);pose(SHO,s*1.4,4);
+    // 3: гимнастка стоит на руках на трости
+    var cs=CAN.scale.y,top=stH+1.6;CANE.position.set(RC[0],stH+.8,RC[1]);CAN.position.set(RC[0],top+1.96*cs+.02,RC[1]);CAN.rotation.set(0,s*.35,Math.PI);var cu=CAN.userData;cu.aL.rotation.set(0,0,-Math.PI+.08);cu.aR.rotation.set(0,0,Math.PI-.08);cu.lL.rotation.set(0,0,.5+Math.sin(s*.9)*.35);cu.lR.rotation.set(0,0,-.5-Math.sin(s*.9)*.35);
+
     ACR.forEach(function(g,i){var a=s*.45+i/6*6.283,r=RC[2]*.68,hop=Math.pow(Math.max(0,Math.sin(s*2+i*1.05)),2)*.18;g.position.set(RC[0]+Math.cos(a)*r,stH+hop,RC[1]+Math.sin(a)*r);g.rotation.set(0,-a,0);pose(g,s+i,3.2)});
     // танцоры на широкой части сцены: поперёк оси сцены они стоят от 1,3 до 5 м влево, дальше края нет ни у кого
-    DAN.forEach(function(g,i){var cx=RC[0]+dirX*12,cz=RC[1]+dirZ*12,side=-3.2+(i-1.5)*1.25,w=Math.sin(s*.9)*.7;g.position.set(cx-dirZ*side+dirX*w,stH,cz+dirX*side+dirZ*w);g.rotation.y=Math.atan2(-dirX,-dirZ)+Math.sin(s*1.4+i)*.9;pose(g,s+i*.4,3.2)});
-    JUG.position.set(RC[0]+dirX*5.4,stH,RC[1]+dirZ*5.4);JUG.rotation.y=Math.atan2(-dirX,-dirZ);JUG.userData.aL.rotation.set(-1.2+Math.sin(s*6)*.3,0,-.2);JUG.userData.aR.rotation.set(-1.2-Math.sin(s*6)*.3,0,.2);
+    DAN.forEach(function(g,i){if(actK===1||actK===2){var a=s*(actK===1?.55:.4)+i/4*6.283,r=RC[2]*(actK===1?.55:.72);g.position.set(RC[0]+Math.cos(a)*r,stH,RC[1]+Math.sin(a)*r);g.rotation.set(0,-a,0);pose(g,s+i,3.2);if(actK===2){var u=g.userData,fl=Math.sin(s*5+i)*.55;u.aL.rotation.set(0,0,-1.5-fl);u.aR.rotation.set(0,0,1.5+fl)}return}var cx=RC[0]+dirX*12,cz=RC[1]+dirZ*12,side=-3.2+(i-1.5)*1.25,w=Math.sin(s*.9)*.7;g.position.set(cx-dirZ*side+dirX*w,stH,cz+dirX*side+dirZ*w);g.rotation.y=Math.atan2(-dirX,-dirZ)+Math.sin(s*1.4+i)*.9;pose(g,s+i*.4,3.2)});
+    SNEG.position.set(RC[0],stH,RC[1]);face(SNEG,fy+Math.sin(s*.8)*.6);var su=SNEG.userData;su.aL.rotation.set(0,0,-.9-Math.sin(s*1.5)*.4);su.aR.rotation.set(0,0,.9+Math.sin(s*1.5)*.4);su.lL.rotation.set(0,0,0);su.lR.rotation.set(0,0,0);
+    if(actK===5){[KID1,KID2].forEach(function(g,i){var sd=i?1.4:-1.4;g.position.set(RC[0]+dirX*1.6-dirZ*sd,stH,RC[1]+dirZ*1.6+dirX*sd);face(g,fy)})}
+    var jd=actK===3?0:5.4;JUG.position.set(RC[0]+dirX*jd,stH,RC[1]+dirZ*jd);JUG.rotation.y=Math.atan2(-dirX,-dirZ);JUG.userData.aL.rotation.set(-1.2+Math.sin(s*6)*.3,0,-.2);JUG.userData.aR.rotation.set(-1.2-Math.sin(s*6)*.3,0,.2);
     JB.forEach(function(bl,i){var u=(s*.75+i/5)%1,sn=Math.sin(u*6.283);bl.position.set(JUG.position.x-dirZ*sn*.45-dirX*.5,stH+1.5+Math.abs(Math.sin(u*Math.PI))*1.7,JUG.position.z+dirX*sn*.45-dirZ*.5)});
     WHEEL.position.set(RC[0],stH,RC[1]);WHEEL.rotation.y=s*.8;wTilt.rotation.z=Math.sin(s*1.1)*.12;
     var uA=AER.userData;uA.lL.rotation.set(0,0,-.3);uA.lR.rotation.set(0,0,.3);uA.aL.rotation.set(0,0,-1.95-Math.sin(s*1.3)*.12);uA.aR.rotation.set(0,0,1.95+Math.sin(s*1.3)*.12)}}
