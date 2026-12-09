@@ -663,7 +663,7 @@ function wallPt(a){return polar(a,WA*tF,WB*tF)}
 var stA=Math.atan2((D.stage[6][1]+D.stage[7][1])/2,(D.stage[6][0]+D.stage[7][0])/2);
 function lineLen(p){var t=0;for(var i=1;i<p.length;i++)t+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return t}
 // заставка экрана в пропорциях самого экрана; картинки площадки заменят её, когда пришлют
-function scrTexFor(len,hh){var W=Math.min(2048,Math.round(len*90)),H=Math.round(hh*90);return canvasTex(W,H,function(g,w,h){var gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#071a3a');gr.addColorStop(.5,'#123f7a');gr.addColorStop(1,'#0a2550');g.fillStyle=gr;g.fillRect(0,0,w,h);
+function scrTexFor(len,hh){var D=mobile?110:180,W=Math.min(4096,Math.round(len*D)),H=Math.round(hh*D);return canvasTex(W,H,function(g,w,h){var gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#071a3a');gr.addColorStop(.5,'#123f7a');gr.addColorStop(1,'#0a2550');g.fillStyle=gr;g.fillRect(0,0,w,h);
   for(var i=0;i<w*h/3500;i++){var x=Math.random()*w,y=Math.random()*h,r=Math.random()*2.2+.4;g.fillStyle='rgba(255,255,255,'+(.3+Math.random()*.6)+')';g.beginPath();g.arc(x,y,r,0,7);g.fill()}
   var fs=Math.min(h*.14,w*.085);g.fillStyle='#ffffff';g.textAlign='center';g.font='800 '+fs+'px Unbounded,Onest,system-ui,sans-serif';g.fillText('Голос Белого царства',w/2,h*.46,w*.92);
   g.fillStyle='#f0b94a';g.font='600 '+fs*.42+'px Onest,system-ui,sans-serif';g.fillText('Новогодние Ёлки · Лахта Холл',w/2,h*.46+fs*.95,w*.92)})}
@@ -691,7 +691,7 @@ function drawArt(g,im,w,h,center){if(!center){drawCover(g,im,0,0,w,h,.28);return
 // чёрные ткани со складками
 var clothM=cmat('#0b0b0d',{roughness:.95,side:T.DoubleSide});
 FABRIC.forEach(function(pts){for(var i=1;i<pts.length;i++){var A=pts[i-1],B=pts[i],pn=scrPanel(A,B,0),n=Math.max(2,Math.ceil(pn.L/.18)),g=new T.PlaneGeometry(pn.L+.06,DH,n,1),p=g.attributes.position;
-  for(var v=0;v<p.count;v++)p.setZ(v,.07*Math.sin(p.getX(v)*13)+.025*Math.sin(p.getX(v)*37));g.computeVertexNormals();var m=new T.Mesh(g,clothM);m.position.set(0,DH/2,-.04);pn.g.add(m)}});
+  for(var v=0;v<p.count;v++)p.setZ(v,.07*Math.sin(p.getX(v)*13)+.025*Math.sin(p.getX(v)*37));g.computeVertexNormals();var m=new T.Mesh(g,clothM);m.position.set(0,DH/2,-.3);pn.g.add(m)}});
 var crownY=12.5;   // ёлка, люстра и занавеска убраны: мешали обзору
 var spot=new T.PointLight(0xfff1dd,.7,40,1.6);spot.position.set(RC[0],crownY-2,RC[1]);scene.add(spot);
 
