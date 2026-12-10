@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Лахта Холл — Голос Белого царства в 3D</title>
+<title>Лахта Холл — Голос Белого Царства в 3D</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;700&display=swap">
 <style>
@@ -446,7 +446,7 @@ svg.map text{font-family:var(--font-body);pointer-events:none}
   <div id="modal"><div class="box" id="mBody"></div></div>
  </div>
  <aside id="panel">
-  <div class="brand">Лахта Холл <b>·</b> Голос Белого царства <a id="aboutShow2" href="https://zhuravli-show.ru/golos/" target="_blank" rel="noopener">О шоу ↗</a></div>
+  <div class="brand">Лахта Холл <b>·</b> Голос Белого Царства <a id="aboutShow2" href="https://zhuravli-show.ru/golos/" target="_blank" rel="noopener">О шоу ↗</a></div>
   <div id="rdCtaSlot" style="padding:10px 16px 0"></div>
    <div id="pinned">
     <div id="myBox"><div class="myHd">Мои места <span id="myN"></span></div><div id="mySeats"></div></div>
@@ -671,7 +671,7 @@ function lineLen(p){var t=0;for(var i=1;i<p.length;i++)t+=Math.hypot(p[i][0]-p[i
 // заставка экрана в пропорциях самого экрана; картинки площадки заменят её, когда пришлют
 function scrTexFor(len,hh){var D=mobile?110:180,W=Math.min(4096,Math.round(len*D)),H=Math.round(hh*D);return canvasTex(W,H,function(g,w,h){var gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#071a3a');gr.addColorStop(.5,'#123f7a');gr.addColorStop(1,'#0a2550');g.fillStyle=gr;g.fillRect(0,0,w,h);
   for(var i=0;i<w*h/3500;i++){var x=Math.random()*w,y=Math.random()*h,r=Math.random()*2.2+.4;g.fillStyle='rgba(255,255,255,'+(.3+Math.random()*.6)+')';g.beginPath();g.arc(x,y,r,0,7);g.fill()}
-  var fs=Math.min(h*.14,w*.085);g.fillStyle='#ffffff';g.textAlign='center';g.font='800 '+fs+'px Unbounded,Onest,system-ui,sans-serif';g.fillText('Голос Белого царства',w/2,h*.46,w*.92);
+  var fs=Math.min(h*.14,w*.085);g.fillStyle='#ffffff';g.textAlign='center';g.font='800 '+fs+'px Unbounded,Onest,system-ui,sans-serif';g.fillText('Голос Белого Царства',w/2,h*.46,w*.92);
   g.fillStyle='#f0b94a';g.font='600 '+fs*.42+'px Onest,system-ui,sans-serif';g.fillText('Музыкально-цирковая сказка · Лахта Холл',w/2,h*.46+fs*.95,w*.92)})}
 var scrTex=scrTexFor(lineLen(SCREENS.main),SCRH);
 var scrFrame=cmat('#141518',{roughness:.5,metalness:.3}),SCRMESH=[];
@@ -1297,13 +1297,13 @@ function catName(p){var g={},L={'Диваны, партер':'Диваны','П�
 function plural(n,a,b,c){var m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<10||h>=20)?b:c}
 setInterval(function(){if(EMBED||!holdEnd){$('hold').textContent='';return}var s=Math.max(0,Math.round((holdEnd-Date.now())/1000));if(!s){sel=[];holdEnd=0;last=-1;showRoute(-1);paint();toast('Время брони вышло, места освобождены');return}
   $('hold').textContent='Места удержаны '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},1000);
-$('note').innerHTML='Секторы, ряды, номера мест и цены — по Яндекс Билетам («Голос Белого царства»), всего '+P.length+' мест. Цены без сервисного сбора. Серые места заняты; секторы, где ничего не продаётся, не показаны. Оплата проходит в виджете Яндекс Билетов: выбранные места в нём уже отмечены.';
+$('note').innerHTML='Секторы, ряды, номера мест и цены — по Яндекс Билетам («Голос Белого Царства»), всего '+P.length+' мест. Цены без сервисного сбора. Серые места заняты; секторы, где ничего не продаётся, не показаны. Оплата проходит в виджете Яндекс Билетов: выбранные места в нём уже отмечены.';
 
 /* ---------- оплата-демо ---------- */
 function openModal(h){$('mBody').innerHTML=h;$('modal').style.display='flex'}
 function closeModal(){$('modal').style.display='none'}
 $('payBtn').onclick=function(){var e=EVENTS[ev],sum=sel.reduce(function(s,i){return s+P[i].pr},0);
-  openModal('<h2>Оформление билетов</h2><div class="note">Голос Белого царства · '+e.d+', '+e.t+' · Лахта Холл</div><div style="margin:12px 0">'+sel.map(function(i){var q=P[i];return '<div class="my"><span>'+label(q)+'<small>вход '+doorOf[i].n+'</small></span><b>'+fmt(q.pr)+'</b></div>'}).join('')+'</div>'+
+  openModal('<h2>Оформление билетов</h2><div class="note">Голос Белого Царства · '+e.d+', '+e.t+' · Лахта Холл</div><div style="margin:12px 0">'+sel.map(function(i){var q=P[i];return '<div class="my"><span>'+label(q)+'<small>вход '+doorOf[i].n+'</small></span><b>'+fmt(q.pr)+'</b></div>'}).join('')+'</div>'+
   '<div class="fld">Имя<input id="fName" autocomplete="name" placeholder="Как вас зовут"></div><div class="fld">Телефон<input id="fPhone" inputmode="tel" autocomplete="tel" placeholder="+7"></div>'+
   '<div class="pay"><label><input type="radio" name="pm" checked> Банковская карта</label><label><input type="radio" name="pm"> СБП</label></div>'+
   '<div class="row2" style="justify-content:space-between"><b>Итого '+fmt(sum)+'</b><span><button class="btn" id="mBack">Назад</button> <button class="btn pri" id="mOk">Оплатить (демо)</button></span></div>'+
@@ -1364,7 +1364,7 @@ aiChips(sel.length?['Купить выбранные','Покажите вид �
 /* кнопка помощника видна, только когда сервис /chat отвечает (404/503 — ещё не включён) */
 (function(){function off(){$('aiBtn').style.setProperty('display','none','important')}fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).then(function(r){if(r.status===404||r.status===503||r.status>=500)off()}).catch(off)})();
 window.addEventListener('pageshow',function(e){if(e.persisted&&everFree)offerSofa2()});
-$('aiBtn').onclick=function(){var c=$('aiChat'),o=c.hidden;c.hidden=!o;$('aiBtn').classList.toggle('on',o);if(o&&!$('aiLog').children.length){aiAdd('bot','Здравствуйте! Помогу выбрать места на «Голос Белого царства» и перейти к покупке. Сколько вас будет и какой бюджет на место?');aiChips(['Подберите 2 места','Где лучше видно?','Хочу диван','Как купить билеты?'])}if(o&&!mobile)setTimeout(function(){$('aiIn').focus()},50)};
+$('aiBtn').onclick=function(){var c=$('aiChat'),o=c.hidden;c.hidden=!o;$('aiBtn').classList.toggle('on',o);if(o&&!$('aiLog').children.length){aiAdd('bot','Здравствуйте! Помогу выбрать места на «Голос Белого Царства» и перейти к покупке. Сколько вас будет и какой бюджет на место?');aiChips(['Подберите 2 места','Где лучше видно?','Хочу диван','Как купить билеты?'])}if(o&&!mobile)setTimeout(function(){$('aiIn').focus()},50)};
 $('aiX').onclick=function(){$('aiChat').hidden=true;$('aiBtn').classList.remove('on')};
 $('aiForm').onsubmit=function(e){e.preventDefault();aiAsk($('aiIn').value)};
 $('backAll').onclick=function(){if(hlSec)setSector(null);if(hlDoor)setDoor(null);setFocus(null);preset('over')};
@@ -1390,7 +1390,7 @@ window.addEventListener('resize',resize);resize();
 // живые места: бронируем выбранные кресла и сразу ведём на страницу оплаты Яндекса; без живых данных — Яндекс Афиша, как раньше
 function liveTickets(){var e=EVENTS[ev];if(!liveBuy||!e.live||!e.id)return null;var ids=sel.map(function(i){var v=e.live[liveKey(P[i].s,P[i].r,P[i].p)];return v&&v[1]});return ids.every(Boolean)?ids:null}
 function buyForm(){var ids=liveTickets(),sum=sel.reduce(function(s,i){return s+P[i].pr},0),e=EVENTS[ev];
-  openModal('<h2>Оформление билетов</h2><div class="note">Голос Белого царства · '+e.d+' · '+e.t+' · Лахта Холл</div><div style="margin:10px 0">'+sel.map(function(i){var q=P[i];return '<div class="my"><span>'+label(q)+'<small>вход '+doorOf[i].n+'</small></span><b>'+fmt(q.pr)+'</b></div>'}).join('')+'</div>'+
+  openModal('<h2>Оформление билетов</h2><div class="note">Голос Белого Царства · '+e.d+' · '+e.t+' · Лахта Холл</div><div style="margin:10px 0">'+sel.map(function(i){var q=P[i];return '<div class="my"><span>'+label(q)+'<small>вход '+doorOf[i].n+'</small></span><b>'+fmt(q.pr)+'</b></div>'}).join('')+'</div>'+
   '<form id="buyF" class="buyF"><input name="name" placeholder="Имя и фамилия" autocomplete="name" required maxlength="80"><input name="phone" type="tel" placeholder="Телефон" autocomplete="tel" required><input name="email" type="email" placeholder="Почта — сюда придут билеты" autocomplete="email" required>'+
   '<label class="cons"><input type="checkbox" name="consent" required><span>Согласен на <a href="https://3dryad.ru/privacy.html" target="_blank" rel="noopener">обработку персональных данных</a> для оформления заказа</span></label>'+
   '<div class="note">Итого '+fmt(sum)+' + сервисный сбор Яндекса. Места бронируются на 15 минут, оплата — на странице Яндекс Билетов.</div><div id="buyErr" class="note" style="color:#ff8a8a"></div>'+
