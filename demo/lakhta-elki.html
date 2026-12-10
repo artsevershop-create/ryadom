@@ -201,7 +201,7 @@ svg.map text{font-family:var(--font-body);pointer-events:none}
 @media (max-height:500px) and (orientation:landscape) and (min-width:821px){#panel{width:min(340px,40%)!important}}
 @media (max-width:360px){#fxBar button{font-size:10.5px!important;letter-spacing:-.02em;padding:0!important}}
 /* темп во время выступления */
-#actName{position:absolute;left:50%;top:62px;transform:translateX(-50%);z-index:4;padding:6px 14px;border-radius:20px;background:rgba(10,12,20,.74);border:1px solid #ffffff22;color:#ffd9a0;font-size:13px;font-weight:600;pointer-events:none;white-space:nowrap;max-width:calc(100% - 140px);overflow:hidden;text-overflow:ellipsis}#actName[hidden]{display:none}#actName i{font-style:normal;color:#cfd3dc;font-weight:500}@media (max-width:820px){#actName{top:auto;bottom:200px;font-size:12px;max-width:calc(100% - 24px)}#view.hasSel #actName{bottom:250px}#actName i{display:none}}@media (max-height:500px) and (orientation:landscape){#actName{top:auto;bottom:96px}}#view.mapOn #actName{display:none}
+@media (max-width:820px){#view.hasSel #actName i{display:none}}@media (max-height:500px) and (orientation:landscape){}#view.mapOn 
 #showCtl{position:absolute;right:64px;bottom:112px;z-index:4;padding:5px 6px 5px 10px;display:flex;gap:4px;align-items:center;font-size:11.5px;color:var(--mute);max-width:calc(100% - 20px)}#showCtl[hidden]{display:none}
 #showCtl button{border:1px solid var(--line);background:#ffffff10;color:var(--fg);border-radius:8px;cursor:pointer;font:600 12px var(--font-body);min-height:30px;padding:0 9px}
 #showCtl button.on{background:#f0b94a;border-color:#f0b94a;color:#1c1405}
@@ -391,7 +391,7 @@ svg.map text{font-family:var(--font-body);pointer-events:none}
  #tools #helpBtn{display:grid!important}
  #aiBtn{top:150px!important}
 }
-@media (max-width:820px) and (orientation:portrait){#freeKey{top:50px!important;bottom:auto!important;left:auto!important;right:46px!important;max-width:calc(100% - 190px)!important}#actName{top:96px;bottom:auto;left:auto;right:46px;transform:none;max-width:calc(100% - 190px);text-align:right;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25}#view.hasSel #actName{bottom:auto}}
+@media (max-width:820px) and (orientation:portrait){#freeKey{top:50px!important;bottom:auto!important;left:auto!important;right:46px!important;max-width:calc(100% - 210px)!important}#view.hasSel }
 </style>
 </head>
 <body>
@@ -429,7 +429,7 @@ svg.map text{font-family:var(--font-body);pointer-events:none}
   <button id="aiBtn" class="glass" title="Помощник: ответит на вопросы и подберёт места">💬 <span>Помощник</span></button>
   <div id="aiChat" class="glass" hidden role="dialog" aria-label="Помощник по билетам"><div class="aiHd"><b>Помощник по билетам</b><button id="aiX" title="Закрыть">✕</button></div><div id="aiLog" aria-live="polite"></div><div id="aiChips"></div><form id="aiForm" autocomplete="off"><input id="aiIn" maxlength="400" placeholder="Спросите о местах, ценах, покупке"><button class="btn pri" id="aiSend" title="Отправить">➤</button></form></div>
   <div id="freeKey" class="glass" hidden><i></i>Голубые — свободные, серые — заняты</div>
-  <div id="actName" hidden></div><div id="showCtl" class="glass" role="group" aria-label="Темп выступления" hidden><span>Темп</span><button data-tempo="0.45" aria-pressed="false">Медленно</button><button data-tempo="1" class="on" aria-pressed="true">Обычно</button><button data-tempo="1.7" aria-pressed="false">Быстро</button></div>
+  <div id="showCtl" class="glass" role="group" aria-label="Темп выступления" hidden><span>Темп</span><button data-tempo="0.45" aria-pressed="false">Медленно</button><button data-tempo="1" class="on" aria-pressed="true">Обычно</button><button data-tempo="1.7" aria-pressed="false">Быстро</button></div>
   <div id="fxMenu" class="glass"><b>Спецэффекты</b><div class="g"><button data-fx="beams">🔦 Лучи</button><button data-fx="smoke">🌫 Дым</button><button data-fx="sparks">🎇 Искры</button><button data-fx="color">🌈 Цветной свет</button><button data-fx="confetti">🎉 Конфетти</button><button data-all="1">Включить все</button><button data-all="0">Выключить</button></div></div>
   <div id="dock" class="glass">
    <button id="seatBtn">Вид из кресла</button>
@@ -498,7 +498,11 @@ function widgetUrl(){var e=EVENTS[ev];if(!e.iso||!sel.length)return null;var lis
 var T=THREE,$=function(id){return document.getElementById(id)};
 var cv=$('c'),view=$('view');
 var mobile=matchMedia('(max-width:820px)').matches;
-var R=new T.WebGLRenderer({canvas:cv,antialias:!mobile});R.setPixelRatio(Math.min(devicePixelRatio,2));
+// качество: сглаживание везде и полная плотность экрана (до 3x на телефонах, минимум 1.5x на ПК); если кадров мало — qStep ступенями снижает плотность
+// в Safari (Mac, все браузеры iPhone) плотность не меняем на ходу: в тестовом WebKit после смены размера холста зал чернел
+var qSafari=/AppleWebKit/.test(navigator.userAgent)&&!/Chrome|Chromium|Android/.test(navigator.userAgent),qPR=mobile?Math.min(devicePixelRatio,3):Math.max(1.5,Math.min(devicePixelRatio,2)),QMIN=qSafari?qPR:Math.min(devicePixelRatio,2),qN=0,qT0=0,qLast=0;
+var R=new T.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(qPR);
+function qStep(now){if(now-qLast>400){qN=0;qT0=now}qLast=now;qN++;if(now-qT0<2500)return;var fps=qN*1000/(now-qT0);qN=0;qT0=now;if(fps<26&&qPR>QMIN){qPR=Math.max(QMIN,qPR-.5);R.setPixelRatio(qPR);R.setSize(view.clientWidth,view.clientHeight,false)}}
 R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.66;
 var scene=new T.Scene();scene.background=new T.Color(0x0b0a10);scene.fog=new T.Fog(0x0b0a10,75,150);
 var cam=new T.PerspectiveCamera(55,1,0.1,400);
@@ -1435,13 +1439,13 @@ function artist(c1,c2,k){var g=new T.Group(),m1=new T.MeshStandardMaterial({colo
 var ACR=[],ACN=[['#e5484d','#f0c24a'],['#4ea1ff','#e8f1ff'],['#e85ca7','#8b89f1'],['#f0b94a','#9c2ea0'],['#3ddc84','#e8fff2'],['#c9d6ff','#6a62e0']];ACN.forEach(function(c){ACR.push(artist(c[0],c[1]))});
 var DAN=[0,1,2,3].map(function(i){return artist(i%2?'#ffffff':'#bfe0ff','#7fb4e8')}),JUG=artist('#8d939e','#3a3f4a',1.2),AER=artist('#ff8a3d','#c8331e',1.05),hoop=new T.Mesh(new T.TorusGeometry(1.05,.045,8,48),new T.MeshStandardMaterial({color:0xe8eaf0,metalness:.8,roughness:.25,emissive:0x445066}));showG.add(hoop);
 // колесо с артисткой: стоит на полу посреди круглой площадки; группа крутится вокруг точки опоры, поэтому низ не отрывается
-var WHEEL=new T.Group(),wTilt=new T.Group(),WR=1.05;showG.add(WHEEL);WHEEL.add(wTilt);wTilt.add(hoop);wTilt.add(AER);hoop.position.set(0,WR+.045,0);AER.position.set(0,.1,0);
+var WHEEL=new T.Group(),wTilt=new T.Group(),WR=1.05;showG.add(WHEEL);WHEEL.add(wTilt);wTilt.add(hoop);wTilt.add(AER);hoop.position.set(0,WR+.045,0);AER.position.set(0,.24,0);
 // герои сказки: Матвей и Искринка с Книгой, Вьюга со свитой, гимнастка на трости (Гуси-Лебеди), Снегурочка
 var KID1=artist('#d84a4a','#2b3a6b',.86),KID2=artist('#9fd8ff','#ffffff',.82),BOOK=new T.Mesh(new T.BoxGeometry(.62,.05,.44),new T.MeshStandardMaterial({color:0xfff3d6,emissive:0xffc46b,emissiveIntensity:1.2}));showG.add(BOOK);
 var VYU=artist('#e8f4ff','#5aa7e8',1.3),GOR=artist('#3b4250','#1b1f29',1.65),SHO=artist('#6b6f80','#2c2f3a',.95),SNEG=artist('#cfe8ff','#3d7fd0',1.12);
 var CANE=new T.Mesh(new T.CylinderGeometry(.035,.05,1.6,10),new T.MeshStandardMaterial({color:0xd9dde6,metalness:.8,roughness:.3}));showG.add(CANE);var CAN=artist('#ffffff','#dfe8f5',1);
 var ACTS=[],ALLACT=[],ACTLEN=14,actK=-1;function initActs(){if(ACTS.length)return;ACTS=[{n:'Матвей и волшебная Книга',c:'#ffd29a',on:[KID1,KID2,BOOK].concat(DAN)},{n:'Вьюга и её свита: Горыня и Шорох',c:'#8fc6ff',on:[VYU,GOR,SHO].concat(DAN)},{n:'Гуси-Лебеди: стойка на трости',c:'#e6f0ff',on:[CANE,CAN].concat(DAN)},{n:'Серый Волк',c:'#ffb36b',on:[JUG].concat(JB)},{n:'Жар-птица',c:'#ff7a3d',on:[WHEEL]},{n:'Финал: Снегурочка и все герои',c:null,on:ACR.concat(DAN,[KID1,KID2,SNEG,JUG],JB)}];ACTS.forEach(function(a){a.on.forEach(function(o){if(ALLACT.indexOf(o)<0)ALLACT.push(o)})})}
-function setAct(k){initActs();actK=k;ALLACT.forEach(function(o){o.visible=k>=0&&ACTS[k].on.indexOf(o)>=0});var el=$('actName');if(k<0){el.hidden=true;return}el.hidden=false;el.innerHTML='<i>Номер '+(k+1)+' из '+ACTS.length+' · </i>'+ACTS[k].n}
+function setAct(k){initActs();actK=k;ALLACT.forEach(function(o){o.visible=k>=0&&ACTS[k].on.indexOf(o)>=0});}
 function face(g,yaw){g.rotation.set(0,yaw,0)}
 // темп выступления выбирает зритель
 var showSpeed=1,showT=0;
@@ -1463,7 +1467,7 @@ function fxStep(dt){fxT+=dt;var want=showOn?1:0;dimK+=(want-dimK)*Math.min(1,dt*
     BOOK.position.set(fx+dirX*.2,stH+1.7+Math.sin(s*1.6)*.12,fz+dirZ*.2);BOOK.rotation.set(Math.sin(s)*.25,s*.7,0);
     // 2: Вьюга кружится на круглой площадке, рядом Горыня и Шорох
     VYU.position.set(RC[0],stH,RC[1]);face(VYU,s*1.2);var v=VYU.userData;v.aL.rotation.set(0,0,-1.5-Math.sin(s*2)*.3);v.aR.rotation.set(0,0,1.5+Math.sin(s*2)*.3);v.lL.rotation.set(0,0,0);v.lR.rotation.set(0,0,0);
-    GOR.position.set(RC[0]+dirX*2.6-dirZ*1.8,stH,RC[1]+dirZ*2.6+dirX*1.8);face(GOR,fy);var gu=GOR.userData;gu.aL.rotation.set(0,0,-.5-Math.abs(Math.sin(s*1.2))*.9);gu.aR.rotation.set(0,0,.5+Math.abs(Math.sin(s*1.2))*.9);gu.lL.rotation.set(0,0,-.2);gu.lR.rotation.set(0,0,.2);
+    GOR.position.set(RC[0]+dirX*1.3-dirZ*1.2,stH,RC[1]+dirZ*1.3+dirX*1.2);face(GOR,fy);var gu=GOR.userData;gu.aL.rotation.set(0,0,-.5-Math.abs(Math.sin(s*1.2))*.9);gu.aR.rotation.set(0,0,.5+Math.abs(Math.sin(s*1.2))*.9);gu.lL.rotation.set(0,0,-.2);gu.lR.rotation.set(0,0,.2);
     var sa=s*.9;SHO.position.set(RC[0]+Math.cos(sa)*2.2,stH,RC[1]+Math.sin(sa)*2.2);face(SHO,-sa);pose(SHO,s*1.4,4);
     // 3: гимнастка стоит на руках на трости
     var cs=CAN.scale.y,top=stH+1.6;CANE.position.set(RC[0],stH+.8,RC[1]);CAN.position.set(RC[0],top+1.96*cs+.02,RC[1]);CAN.rotation.set(0,s*.35,Math.PI);var cu=CAN.userData;cu.aL.rotation.set(0,0,-Math.PI+.08);cu.aR.rotation.set(0,0,Math.PI-.08);cu.lL.rotation.set(0,0,.5+Math.sin(s*.9)*.35);cu.lR.rotation.set(0,0,-.5-Math.sin(s*.9)*.35);
@@ -1506,7 +1510,7 @@ function updOcc(){
   SCRMESH.forEach(function(g){g.getWorldDirection(occV);g.visible=!behind&&occV.x*(cur.pos.x-g.position.x)+occV.z*(cur.pos.z-g.position.z)>0});}
 var occV=new T.Vector3();
 setTimeout(function(){var v=null;try{v=localStorage.getItem('rdHQ')}catch(e){}setHQ(v==='1');if(!HQ||v==='1')return;var n=0,t0=0;requestAnimationFrame(function f(ts){if(!HQ)return;if(!t0)t0=ts;n++;if(ts-t0<4000)return requestAnimationFrame(f);if(n/((ts-t0)/1000)<28){HQ=false;$('hqBtn').classList.remove('on');toast('Объёмный свет выключен: компьютер не тянет. Включить — кнопка ✦')}})},2500);
-function loop(){requestAnimationFrame(loop);var dt=Math.min(clock.getDelta(),.05);fxStep(paused?0:dt);if(!paused){tt+=dt;tickTex.offset.x=(tt*.035)%1}
+function loop(){requestAnimationFrame(loop);qStep(performance.now());var dt=Math.min(clock.getDelta(),.05);fxStep(paused?0:dt);if(!paused){tt+=dt;tickTex.offset.x=(tt*.035)%1}
   doorGlow.forEach(function(m){if(m.material.transparent)m.material.opacity=.4+.25*Math.sin(tt*3)});
   if(routeDots&&routeCurve){for(var k=0;k<10;k++){var u=((tt*.12)+k/10)%1,p=routeCurve.getPointAt(u);m4.makeTranslation(p.x,p.y+.08,p.z);routeDots.setMatrixAt(k,m4)}routeDots.instanceMatrix.needsUpdate=true}
   if(seatView){cur.pos.lerp(seatView.eye,.12);var dir=new T.Vector3(Math.sin(seatView.yaw)*Math.cos(seatView.pitch),Math.sin(seatView.pitch),Math.cos(seatView.yaw)*Math.cos(seatView.pitch));cur.look.lerp(seatView.eye.clone().add(dir.multiplyScalar(10)),.2)}
