@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Лахта Холл — Ёлки 2026 в 3D</title>
+<title>Лахта Холл — Голос Белого царства в 3D</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;700&display=swap">
 <style>
@@ -391,6 +391,7 @@ svg.map text{font-family:var(--font-body);pointer-events:none}
  #tools #helpBtn{display:grid!important}
  #aiBtn{top:150px!important}
 }
+@media (max-width:820px) and (orientation:portrait){#freeKey{top:50px!important;bottom:auto!important;left:auto!important;right:46px!important;max-width:calc(100% - 190px)!important}#actName{top:96px;bottom:auto;left:auto;right:46px;transform:none;max-width:calc(100% - 190px);text-align:right;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25}#view.hasSel #actName{bottom:auto}}
 </style>
 </head>
 <body>
@@ -445,7 +446,7 @@ svg.map text{font-family:var(--font-body);pointer-events:none}
   <div id="modal"><div class="box" id="mBody"></div></div>
  </div>
  <aside id="panel">
-  <div class="brand">Лахта Холл <b>·</b> Новогодние Ёлки <a id="aboutShow2" href="https://zhuravli-show.ru/golos/" target="_blank" rel="noopener">О шоу ↗</a></div>
+  <div class="brand">Лахта Холл <b>·</b> Голос Белого царства <a id="aboutShow2" href="https://zhuravli-show.ru/golos/" target="_blank" rel="noopener">О шоу ↗</a></div>
   <div id="rdCtaSlot" style="padding:10px 16px 0"></div>
    <div id="pinned">
     <div id="myBox"><div class="myHd">Мои места <span id="myN"></span></div><div id="mySeats"></div></div>
@@ -667,7 +668,7 @@ function lineLen(p){var t=0;for(var i=1;i<p.length;i++)t+=Math.hypot(p[i][0]-p[i
 function scrTexFor(len,hh){var D=mobile?110:180,W=Math.min(4096,Math.round(len*D)),H=Math.round(hh*D);return canvasTex(W,H,function(g,w,h){var gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#071a3a');gr.addColorStop(.5,'#123f7a');gr.addColorStop(1,'#0a2550');g.fillStyle=gr;g.fillRect(0,0,w,h);
   for(var i=0;i<w*h/3500;i++){var x=Math.random()*w,y=Math.random()*h,r=Math.random()*2.2+.4;g.fillStyle='rgba(255,255,255,'+(.3+Math.random()*.6)+')';g.beginPath();g.arc(x,y,r,0,7);g.fill()}
   var fs=Math.min(h*.14,w*.085);g.fillStyle='#ffffff';g.textAlign='center';g.font='800 '+fs+'px Unbounded,Onest,system-ui,sans-serif';g.fillText('Голос Белого царства',w/2,h*.46,w*.92);
-  g.fillStyle='#f0b94a';g.font='600 '+fs*.42+'px Onest,system-ui,sans-serif';g.fillText('Новогодние Ёлки · Лахта Холл',w/2,h*.46+fs*.95,w*.92)})}
+  g.fillStyle='#f0b94a';g.font='600 '+fs*.42+'px Onest,system-ui,sans-serif';g.fillText('Музыкально-цирковая сказка · Лахта Холл',w/2,h*.46+fs*.95,w*.92)})}
 var scrTex=scrTexFor(lineLen(SCREENS.main),SCRH);
 var scrFrame=cmat('#141518',{roughness:.5,metalness:.3}),SCRMESH=[];
 // отрезок A–B как плоскость лицом к манежу; из-за спины она прячется (updOcc), чтобы не закрывать обзор
