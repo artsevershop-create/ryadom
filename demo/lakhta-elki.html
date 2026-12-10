@@ -720,14 +720,25 @@ var cushM=new T.InstancedMesh(cushGeo,new T.MeshStandardMaterial({roughness:.45}
 for(var j=0;j<NS;j++){var q=P[NCH+j];dm.position.set(q.x,0,q.z);dm.rotation.set(0,q.f,0);dm.updateMatrix();cushM.setMatrixAt(j,dm.matrix)}scene.add(cushM);
 
 /* ---------- зрители на занятых местах ---------- */
-var bodyGeo=new T.CylinderGeometry(.17,.21,.62,6);bodyGeo.translate(0,.82,-.04);var headGeo=new T.SphereGeometry(.12,7,5);headGeo.translate(0,1.25,-.02);
+// силуэты как в ТЮЗ Волгоград: торс с плечами, руки, ноги, шея, причёски; граней меньше, потому что зрителей до двух тысяч
+var SG=mobile?5:6;function merge(gs){var g=new T.BufferGeometry(),p=[],n=[],ix=[];gs.forEach(function(b){var o=p.length/3,a=b.attributes;[].push.apply(p,[].slice.call(a.position.array));[].push.apply(n,[].slice.call(a.normal.array));[].forEach.call(b.index.array,function(i){ix.push(i+o)})});g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setIndex(ix);return g}
+function limbG(x0,y0,z0,x1,y1,z1,r0,r1){var a=new T.Vector3(x0,y0,z0),b=new T.Vector3(x1,y1,z1),d=b.clone().sub(a),g=new T.CylinderGeometry(r1,r0,d.length(),mobile?4:5,1);g.applyMatrix4(new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d.normalize())));g.translate((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);return g}
+function torsoG(y0,lean){var g=new T.LatheGeometry([[.155,0],[.15,.16],[.165,.32],[.185,.44],[.16,.51],[.06,.555]].map(function(p){return new T.Vector2(p[0],p[1])}),SG);g.scale(1.06,1,.66);g.rotateX(lean);g.translate(0,y0,-.08);return g}
+function legsG(){return[-1,1].reduce(function(a,s){return a.concat([limbG(s*.09,.54,-.06,s*.1,.53,.36,.085,.07),limbG(s*.1,.52,.36,s*.1,.06,.4,.065,.05)])},[])}
+function armsG(pose){return[-1,1].reduce(function(a,s){return a.concat(pose?[limbG(s*.2,.98,-.07,s*.23,.76,.06,.052,.045),limbG(s*.23,.76,.06,s*.06,.92,.26,.045,.035)]:[limbG(s*.2,.98,-.07,s*.25,.72,-.02,.052,.045),limbG(s*.25,.72,-.02,s*.11,.62,.24,.045,.035)])},[])}
+var sitGeos=[0,1].map(function(k){return merge([torsoG(.5,k?.1:-.05)].concat(legsG(),armsG(k)))}),
+  headGeo=(function(){var h=new T.SphereGeometry(.105,SG,mobile?4:5);h.scale(.92,1.12,1);h.translate(0,1.23,-.06);return merge([h,limbG(0,1.02,-.08,0,1.14,-.07,.05,.045)])})(),
+  hairGeos=[(function(){var h=new T.SphereGeometry(.118,SG,mobile?3:4,0,6.283,0,1.75);h.rotateX(-.8);h.scale(.96,1.08,1);h.translate(0,1.25,-.075);return h})(),(function(){var h=new T.SphereGeometry(.122,SG,mobile?3:4,0,6.283,0,1.85);h.rotateX(-.78);h.scale(1,1.08,1.02);h.translate(0,1.25,-.08);var t=limbG(0,1.24,-.16,0,1.0,-.17,.1,.06);t.scale(1.15,1,.7);t.translate(0,0,-.045);return merge([h,t])})()];
 var crowdU={uT:{value:0},uA:{value:0}};function liveCrowd(m){m.onBeforeCompile=function(s){s.uniforms.uT=crowdU.uT;s.uniforms.uA=crowdU.uA;s.vertexShader='uniform float uT;uniform float uA;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nfloat ph=instanceMatrix[3].x*3.1+instanceMatrix[3].z*5.7;transformed.y+=uA*.05*abs(sin(uT*5.+ph));transformed.x+=uA*.03*sin(uT*2.3+ph);\n#endif')};return m}
-var figMat=liveCrowd(new T.MeshStandardMaterial({roughness:.8}));var bodies=new T.InstancedMesh(bodyGeo,figMat,P.length),heads=new T.InstancedMesh(headGeo,liveCrowd(new T.MeshStandardMaterial({color:0xffffff,roughness:.85})),P.length);
-bodies.setColorAt(0,new T.Color(1,1,1));heads.setColorAt(0,new T.Color(1,1,1));scene.add(bodies);scene.add(heads);var crowdOn=false,crowdIdx=[];
-var showOn=false;function buildCrowd(){crowdIdx=[];var r=rng(ev+5),cols=['#b4474a','#3f6fa8','#d9a441','#5c8a5a','#8a5a9c','#c9cdd6','#4a5568','#d27f9b','#2f7f86','#7a5a44'],skin=['#c99a78','#b98563','#d8ab88','#a8734f'];
-  P.forEach(function(q,i){if(!gone(i)&&sold[i]===1&&!/^Ложа/.test(q.s))crowdIdx.push(i)});/* люди только на занятых: свободное место не должно выглядеть занятым */bodies.count=heads.count=crowdIdx.length;
-  dm.scale.set(1,1,1);crowdIdx.forEach(function(i,k){var q=P[i];dm.position.set(q.x,q.sofa!=null?-.04:q.y,q.z);dm.rotation.set(0,q.f,0);dm.updateMatrix();bodies.setMatrixAt(k,dm.matrix);heads.setMatrixAt(k,dm.matrix);bodies.setColorAt(k,new T.Color(cols[Math.floor(r()*cols.length)]).convertSRGBToLinear());heads.setColorAt(k,new T.Color(skin[Math.floor(r()*skin.length)]).convertSRGBToLinear())});if(heads.instanceColor)heads.instanceColor.needsUpdate=true;
-  bodies.instanceMatrix.needsUpdate=heads.instanceMatrix.needsUpdate=true;if(bodies.instanceColor)bodies.instanceColor.needsUpdate=true;bodies.visible=heads.visible=crowdOn}
+function crowdMesh(g){var m=new T.InstancedMesh(g,liveCrowd(new T.MeshStandardMaterial({roughness:.8})),P.length);m.setColorAt(0,new T.Color(1,1,1));m.frustumCulled=false;m.count=0;m.visible=false;scene.add(m);return m}
+var sitM=sitGeos.map(crowdMesh),heads=crowdMesh(headGeo),hairM=hairGeos.map(crowdMesh),CROWD=sitM.concat([heads],hairM);var crowdOn=false,crowdIdx=[];
+var showOn=false;function buildCrowd(){crowdIdx=[];var r=rng(ev+5),cols=['#8e3f42','#3a5f8f','#a97f3a','#4c6e55','#5f4470','#9ea3ad','#343d50','#9a6078','#2b5f66','#6b4c3a','#1f2230','#cfc9c0','#b4474a','#d9a441'],skin=['#c99a78','#b98563','#d8ab88','#a8734f','#e0b899'],hair=['#1c120c','#2b1a10','#4a2f1b','#6b4a2a','#8d6b3f','#b8a98f','#5a5550'],n=CROWD.map(function(){return 0}),C=new T.Color();
+  P.forEach(function(q,i){if(!gone(i)&&sold[i]===1&&!/^Ложа/.test(q.s))crowdIdx.push(i)});/* люди только на занятых: свободное место не должно выглядеть занятым */
+  CROWD.forEach(function(m){m.count=P.length});   // цвет задаём при полном счётчике, иначе зрители чёрные
+  function add(m,c){var k=CROWD.indexOf(m),i=n[k]++;m.setMatrixAt(i,dm.matrix);m.setColorAt(i,C.set(c).convertSRGBToLinear())}
+  function pickC(a){return a[Math.floor(r()*a.length)]}
+  crowdIdx.forEach(function(i){var q=P[i],k=.94+r()*.11,w=r()<.5;dm.position.set(q.x,q.sofa!=null?-.04:q.y,q.z);dm.rotation.set(0,q.f+(r()-.5)*.34,(r()-.5)*.07);dm.scale.set(k*(w?.94:1.02),k,k);dm.updateMatrix();add(sitM[r()<.72?0:1],pickC(cols));add(heads,pickC(skin));add(hairM[w?1:0],pickC(hair))});
+  dm.rotation.set(0,0,0);dm.scale.set(1,1,1);CROWD.forEach(function(m,k){m.count=n[k];m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;m.visible=crowdOn})}
 
 /* ---------- входы и выходы: 1–6 — наверху лестниц между секторами (план v6 и фото IMG_0392, IMG_0373), 7–8 — проходы на уровне пола у трибуны A (фото IMG_0373). Номера условные ---------- */
 var DOORS=[{n:1,k:'u',s:['201','202'],name:'Трибуны 201 и 202, верх лестницы'},{n:2,k:'u',s:['202','203'],name:'Трибуны 202 и 203, верх лестницы'},{n:3,k:'u',s:['203','A'],sh:1,name:'Трибуны 203 и A, верх лестницы'},{n:4,k:'u',s:['A','101'],sh:-1,name:'Трибуны A и 101, верх лестницы'},
@@ -1319,7 +1330,7 @@ function fakeQR(c,seed){var g=c.getContext('2d'),r=rng(seed),n=21,s=4;g.fillStyl
 var toastT=0;function toast(t,ms){var el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(toastT);toastT=setTimeout(function(){el.style.display='none'},ms||Math.max(3500,t.length*70))}
 var paused=false;$('pauseBtn').onclick=function(){paused=!paused;this.classList.toggle('on',paused);this.textContent=paused?'▶':'⏸';this.title=paused?'Продолжить':'Пауза'};
 $('colBtn').onclick=function(){realCol=!realCol;this.classList.toggle('on',realCol);toast(realCol?'Цвета как в зале':'Цвета по ценам');paint()};
-function setCrowd(v){crowdOn=v;updGone();$('crowdBtn').classList.toggle('on',v);$('crowdBtn2').classList.toggle('on',v);bodies.visible=heads.visible=v}
+function setCrowd(v){crowdOn=v;updGone();$('crowdBtn').classList.toggle('on',v);$('crowdBtn2').classList.toggle('on',v);CROWD.forEach(function(m){m.visible=v})}
 $('crowdBtn').onclick=$('crowdBtn2').onclick=function(){setCrowd(!crowdOn)};
 // на телефоне зрители, шоу и эффекты видны только в 3D: из схемы сначала переходим туда
 $('fxBar').addEventListener('click',function(e){var b=e.target.closest('button');if(mobile&&mode==='map'&&b&&b.id!=='pickBtn')setMode('3d')},true);
