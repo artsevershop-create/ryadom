@@ -1151,8 +1151,8 @@ function preset(n){seatSticky=false;curSec=null;awayV=n!=='over';overAuto=false;
   else if(n==='parter'){var c=secCenter('Партер C',9);pos=new T.Vector3(c.x,1.7,c.z)}
   else if(n==='tribune'){var c=secCenter('Трибуна 202',8);pos=new T.Vector3(c.x,c.y+1.9,c.z)}
   else if(n==='lodge'){var c=secCenter('Ложа 18');pos=new T.Vector3(c.x,c.y+1.2,c.z)}
-  else if(n==='sofa'){var sx=0,sz=0,sn=0;P.forEach(function(q){if(q.sofa!=null){sx+=q.x;sz+=q.z;sn++}});sx/=sn;sz/=sn;var sv=new T.Vector3(RC[0]-sx,0,RC[1]-sz).normalize();pos=new T.Vector3(sx+sv.x*7,4.6,sz+sv.z*7);look=new T.Vector3(sx,.4,sz)}
-  else if(n==='stage'){pos=new T.Vector3(bx-dirX*2.5,stH+1.9,bz-dirZ*2.5);look=new T.Vector3(0,2.5,0)}
+  else if(n==='sofa'){var sx=0,sz=0,sn=0;P.forEach(function(q){if(q.sofa!=null){sx+=q.x;sz+=q.z;sn++}});sx/=sn;sz/=sn;pos=new T.Vector3(RC[0]-dirX*10,11,RC[1]-dirZ*10);look=new T.Vector3(sx,0,sz)}   // диваны тремя группами вокруг круга: смотрим сверху из-за круга, видно все
+  else if(n==='stage'){pos=new T.Vector3(bx-dirX*2.5,stH+3.6,bz-dirZ*2.5);look=new T.Vector3(0,1.5,0)}   // выше голов артистов главной сцены
   else if(n==='posters'||n==='ads'){var arr=n==='posters'?POSTERS:ADS,m=arr[board%arr.length];board++;flyTo(m);return}
   goal={pos:clampPos(pos),look:look};
   [].forEach.call(document.querySelectorAll('#dock [data-p]'),function(b){b.classList.toggle('on',b.dataset.p===n)})}
@@ -1518,7 +1518,7 @@ $('freeBtn').onclick=function(){freeOnly=!freeOnly;paint();var n=freeLabel();$('
 buildCrowd();renderEvents();setMode('mix');paint();loadLive();setInterval(loadLive,180000);
 // с самого начала: выступление, места в цветах цен, зрители на проданных (просьба 11.12; «Свободные» — кнопкой)
 setShow(true,true);paint();freeLabel();
-preset('over');cur.pos.copy(goal.pos).multiplyScalar(1.15);cur.look.copy(tgt);
+preset('tribune');cur.pos.copy(goal.pos).multiplyScalar(1.15);cur.look.copy(goal.look);   // старт с трибуны 202 — так просил пользователь
 $('loading').style.display='none';
 try{if(!localStorage.getItem('lakhtaHint'))showHint()}catch(e){showHint()}
 (function(){var d=document.createElement('div');d.id='spinTip';d.textContent='Покрутите зал пальцем или мышкой';$('view').appendChild(d);setTimeout(function(){var bx=$('hint').offsetParent&&$('hint').querySelector('.box');if(bx){var y=bx.getBoundingClientRect().top-$('view').getBoundingClientRect().top-12-d.offsetHeight/2;if(y<d.offsetTop)d.style.top=Math.max(d.offsetHeight,y)+'px'}d.classList.add('on');setTimeout(function(){d.classList.remove('on');setTimeout(function(){d.remove()},800)},3000)},400)})();
