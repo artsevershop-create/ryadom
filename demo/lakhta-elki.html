@@ -391,7 +391,7 @@ svg.map text{font-family:var(--font-body);pointer-events:none}
  #aiBtn{top:150px!important}
 }
 @media (max-width:820px) and (orientation:portrait){#freeKey{top:50px!important;bottom:auto!important;left:auto!important;right:46px!important;max-width:calc(100% - 210px)!important}#view.hasSel }
-#spinTip{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:30;pointer-events:none;background:rgba(5,7,13,.55);color:#fff;font:600 17px/1.3 var(--font-display,system-ui),system-ui,sans-serif;padding:14px 22px;border-radius:30px;max-width:calc(100% - 40px);text-align:center;opacity:0;transition:opacity .5s}
+#spinTip{position:absolute;left:50%;top:64%;transform:translate(-50%,-50%);z-index:30;pointer-events:none;background:rgba(5,7,13,.55);color:#fff;font:500 13.5px/1.3 var(--font-display,system-ui),system-ui,sans-serif;padding:8px 16px;border-radius:20px;width:max-content;max-width:calc(100% - 40px);text-align:center;opacity:0;transition:opacity .5s}
 #spinTip.on{opacity:1}
 .cat:hover{background:#ffffff0d}.cat.on{background:#ffc21a1f;box-shadow:inset 3px 0 0 #FFC21A}
 </style>
@@ -1518,7 +1518,7 @@ setShow(true,true);freeOnly=true;$('freeKey').hidden=false;paint();freeLabel();
 preset('over');cur.pos.copy(goal.pos).multiplyScalar(1.15);cur.look.copy(tgt);
 $('loading').style.display='none';
 try{if(!localStorage.getItem('lakhtaHint'))showHint()}catch(e){showHint()}
-(function(){var d=document.createElement('div');d.id='spinTip';d.textContent='Покрутите зал пальцем или мышкой';$('view').appendChild(d);setTimeout(function(){d.classList.add('on')},400);setTimeout(function(){d.classList.remove('on')},3400);setTimeout(function(){d.remove()},4200)})();
+(function(){var d=document.createElement('div');d.id='spinTip';d.textContent='Покрутите зал пальцем или мышкой';$('view').appendChild(d);setTimeout(function(){var bx=$('hint').offsetParent&&$('hint').querySelector('.box');if(bx){var y=bx.getBoundingClientRect().top-$('view').getBoundingClientRect().top-12-d.offsetHeight/2;if(y<d.offsetTop)d.style.top=Math.max(d.offsetHeight,y)+'px'}d.classList.add('on');setTimeout(function(){d.classList.remove('on');setTimeout(function(){d.remove()},800)},3000)},400)})();
 var clock=new T.Clock(),tt=0;
 // что мешает обзору с этой точки — прячем
 function updOcc(){
