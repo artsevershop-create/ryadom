@@ -1146,11 +1146,11 @@ function fitOver(){sph.th=Math.atan2(-dirZ,-dirX);sph.ph=cam.aspect<.9?.62:.95;t
   for(sph.r=34;sph.r<89;sph.r+=1){for(var k=0;k<3;k++){var e=ext(),h=sph.r*Math.tan(27.5*Math.PI/180);tgt.x+=(e[0]+e[1])/2*h*cam.aspect;tgt.z-=((e[2]+e[3])/2-.02)*h/Math.cos(sph.ph)}e=ext();if(e[0]>-.96&&e[1]<.96&&e[2]>-.66&&e[3]<.86)break}}
 var overAuto=false;   // обзор не трогали руками — при смене размера окна подгоняем под кадр
 function preset(n){seatSticky=false;curSec=null;awayV=n!=='over';overAuto=false;exitSeat(true);outside=n==="top"||n==="over";var look=new T.Vector3(RC[0],stH+1.2,RC[1]),pos;
-  if(n==='over'){overAuto=true;fitOver();pos=camFromSph();look=tgt.clone()}
+  if(n==='over'){overAuto=true;fitOver();if(cam.aspect>=.9){sph.th-=.08;sph.r*=.92}pos=camFromSph()   /* на компьютере чуть ближе и с поворотом — как на скрине пользователя */;look=tgt.clone()}
   else if(n==='top'){tgt.set(3,0,0);sph.r=62;sph.th=Math.PI/2;sph.ph=.01;pos=camFromSph();look=tgt.clone()}
   else if(n==='parter'){var c=secCenter('Партер C',9);pos=new T.Vector3(c.x,1.7,c.z)}
   else if(n==='tribune'){var c=secCenter('Трибуна 202',8);pos=new T.Vector3(c.x,c.y+1.9,c.z)}
-  else if(n==='lodge'){var c=secCenter('Ложа 18');pos=new T.Vector3(c.x,c.y+1.2,c.z)}
+  else if(n==='lodge'){var c=secCenter('Ложа 22');pos=new T.Vector3(c.x,c.y+1.2,c.z)}
   else if(n==='sofa'){var sx=0,sz=0,sn=0;P.forEach(function(q){if(q.sofa!=null){sx+=q.x;sz+=q.z;sn++}});sx/=sn;sz/=sn;pos=new T.Vector3(RC[0]-dirX*10,11,RC[1]-dirZ*10);look=new T.Vector3(sx,0,sz)}   // диваны тремя группами вокруг круга: смотрим сверху из-за круга, видно все
   else if(n==='stage'){pos=new T.Vector3(bx-dirX*2.5,stH+3.6,bz-dirZ*2.5);look=new T.Vector3(0,1.5,0)}   // выше голов артистов главной сцены
   else if(n==='posters'||n==='ads'){var arr=n==='posters'?POSTERS:ADS,m=arr[board%arr.length];board++;flyTo(m);return}
@@ -1518,7 +1518,7 @@ $('freeBtn').onclick=function(){freeOnly=!freeOnly;paint();var n=freeLabel();$('
 buildCrowd();renderEvents();setMode('mix');paint();loadLive();setInterval(loadLive,180000);
 // с самого начала: выступление, места в цветах цен, зрители на проданных (просьба 11.12; «Свободные» — кнопкой)
 setShow(true,true);paint();freeLabel();
-preset('tribune');cur.pos.copy(goal.pos).multiplyScalar(1.15);cur.look.copy(goal.look);   // старт с трибуны 202 — так просил пользователь
+preset('over');cur.pos.copy(goal.pos).multiplyScalar(1.15);cur.look.copy(tgt);
 $('loading').style.display='none';
 try{if(!localStorage.getItem('lakhtaHint'))showHint()}catch(e){showHint()}
 (function(){var d=document.createElement('div');d.id='spinTip';d.textContent='Покрутите зал пальцем или мышкой';$('view').appendChild(d);setTimeout(function(){var bx=$('hint').offsetParent&&$('hint').querySelector('.box');if(bx){var y=bx.getBoundingClientRect().top-$('view').getBoundingClientRect().top-12-d.offsetHeight/2;if(y<d.offsetTop)d.style.top=Math.max(d.offsetHeight,y)+'px'}d.classList.add('on');setTimeout(function(){d.classList.remove('on');setTimeout(function(){d.remove()},800)},3000)},400)})();
