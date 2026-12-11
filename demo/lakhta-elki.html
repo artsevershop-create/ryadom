@@ -1141,7 +1141,7 @@ function secCenter(name,row){var a=P.filter(function(q){return q.s===name&&(!row
 var board=0;
 // обзор: подбираем центр и расстояние, чтобы все места и сцена попали в кадр
 var fitCam=new T.PerspectiveCamera(55,1,.1,400);
-function fitOver(){sph.th=Math.PI/2;sph.ph=cam.aspect<.9?.42:.68;tgt.set(3,0,1);var pt=P.filter(function(q,i){return i%3===0}).map(function(q){return new T.Vector3(q.x,q.y+1,q.z)}).concat(D.stage.map(function(p){return new T.Vector3(p[0],stH,p[1])})),v=new T.Vector3();for(var i=0;i<24;i++){var fa=i/24*Math.PI*2,fr=rowR(8,fa)+2;pt.push(new T.Vector3(Math.cos(fa)*fr,5,Math.sin(fa)*fr))}fitCam.aspect=cam.aspect;fitCam.updateProjectionMatrix();
+function fitOver(){sph.th=Math.atan2(-dirZ,-dirX);sph.ph=cam.aspect<.9?.62:.95;tgt.set(3,0,1);var pt=P.filter(function(q,i){return i%3===0}).map(function(q){return new T.Vector3(q.x,q.y+1,q.z)}).concat(D.stage.map(function(p){return new T.Vector3(p[0],stH,p[1])})),v=new T.Vector3();for(var i=0;i<24;i++){var fa=i/24*Math.PI*2,fr=rowR(8,fa)+2;pt.push(new T.Vector3(Math.cos(fa)*fr,5,Math.sin(fa)*fr))}fitCam.aspect=cam.aspect;fitCam.updateProjectionMatrix();
   function ext(){fitCam.position.set(tgt.x,tgt.y+sph.r*Math.cos(sph.ph),tgt.z+sph.r*Math.sin(sph.ph));fitCam.lookAt(tgt);fitCam.updateMatrixWorld();var e=[9,-9,9,-9];pt.forEach(function(p){v.copy(p).project(fitCam);e[0]=Math.min(e[0],v.x);e[1]=Math.max(e[1],v.x);e[2]=Math.min(e[2],v.y);e[3]=Math.max(e[3],v.y)});return e}
   for(sph.r=34;sph.r<89;sph.r+=1){for(var k=0;k<3;k++){var e=ext(),h=sph.r*Math.tan(27.5*Math.PI/180);tgt.x+=(e[0]+e[1])/2*h*cam.aspect;tgt.z-=((e[2]+e[3])/2-.02)*h/Math.cos(sph.ph)}e=ext();if(e[0]>-.96&&e[1]<.96&&e[2]>-.66&&e[3]<.86)break}}
 var overAuto=false;   // обзор не трогали руками — при смене размера окна подгоняем под кадр
@@ -1461,6 +1461,7 @@ var WHEEL=new T.Group(),wTilt=new T.Group(),WR=1.05;showG.add(WHEEL);WHEEL.add(w
 var KID1=artist('#d84a4a','#2b3a6b',.86),KID2=artist('#9fd8ff','#ffffff',.82),BOOK=new T.Mesh(new T.BoxGeometry(.62,.05,.44),new T.MeshStandardMaterial({color:0xfff3d6,emissive:0xffc46b,emissiveIntensity:1.2}));showG.add(BOOK);
 var VYU=artist('#e8f4ff','#5aa7e8',1.3),GOR=artist('#3b4250','#1b1f29',1.65),SHO=artist('#6b6f80','#2c2f3a',.95),SNEG=artist('#cfe8ff','#3d7fd0',1.12);
 var CANE=new T.Mesh(new T.CylinderGeometry(.035,.05,1.6,10),new T.MeshStandardMaterial({color:0xd9dde6,metalness:.8,roughness:.3}));showG.add(CANE);var CAN=artist('#ffffff','#dfe8f5',1);
+var MST=[['#ffd166','#c2185b'],['#e8f4ff','#3d7fd0'],['#ff6b6b','#ffe08a'],['#b8f2e6','#2a9d8f'],['#f3c4fb','#6a4c93']].map(function(c){return artist(c[0],c[1],1.08)});
 var ACTS=[],ALLACT=[],ACTLEN=14,actK=-1;function initActs(){if(ACTS.length)return;ACTS=[{n:'Матвей и волшебная Книга',c:'#ffd29a',on:[KID1,KID2,BOOK].concat(DAN)},{n:'Вьюга и её свита: Горыня и Шорох',c:'#8fc6ff',on:[VYU,GOR,SHO].concat(DAN)},{n:'Гуси-Лебеди: стойка на трости',c:'#e6f0ff',on:[CANE,CAN].concat(DAN)},{n:'Серый Волк',c:'#ffb36b',on:[JUG].concat(JB)},{n:'Жар-птица',c:'#ff7a3d',on:[WHEEL]},{n:'Финал: Снегурочка и все герои',c:null,on:ACR.concat(DAN,[KID1,KID2,SNEG,JUG],JB)}];ACTS.forEach(function(a){a.on.forEach(function(o){if(ALLACT.indexOf(o)<0)ALLACT.push(o)})})}
 function setAct(k){initActs();actK=k;ALLACT.forEach(function(o){o.visible=k>=0&&ACTS[k].on.indexOf(o)>=0});}
 function face(g,yaw){g.rotation.set(0,yaw,0)}
@@ -1492,6 +1493,8 @@ function fxStep(dt){fxT+=dt;var want=showOn?1:0;dimK+=(want-dimK)*Math.min(1,dt*
     ACR.forEach(function(g,i){var a=s*.45+i/6*6.283,r=RC[2]*.68,hop=Math.pow(Math.max(0,Math.sin(s*2+i*1.05)),2)*.18;g.position.set(RC[0]+Math.cos(a)*r,stH+hop,RC[1]+Math.sin(a)*r);g.rotation.set(0,-a,0);pose(g,s+i,3.2)});
     // танцоры на широкой части сцены: поперёк оси сцены они стоят от 1,3 до 5 м влево, дальше края нет ни у кого
     DAN.forEach(function(g,i){if(actK===1||actK===2){var a=s*(actK===1?.55:.4)+i/4*6.283,r=RC[2]*(actK===1?.55:.72);g.position.set(RC[0]+Math.cos(a)*r,stH,RC[1]+Math.sin(a)*r);g.rotation.set(0,-a,0);pose(g,s+i,3.2);if(actK===2){var u=g.userData,fl=Math.sin(s*5+i)*.55;u.aL.rotation.set(0,0,-1.5-fl);u.aR.rotation.set(0,0,1.5+fl)}return}var cx=RC[0]+dirX*12,cz=RC[1]+dirZ*12,side=-3.2+(i-1.5)*1.25,w=Math.sin(s*.9)*.7;g.position.set(cx-dirZ*side+dirX*w,stH,cz+dirX*side+dirZ*w);g.rotation.y=Math.atan2(-dirX,-dirZ)+Math.sin(s*1.4+i)*.9;pose(g,s+i*.4,3.2)});
+    // главная сцена: хоровод-линия в глубине широкой части (9–17 м от круга, край слева 0…−8 м), стоит во всех номерах
+    MST.forEach(function(g,i){var d=15.2+Math.sin(s*.7+i*1.3)*.5,side=-6.2+i*1.2+Math.sin(s*.5)*.4;g.position.set(RC[0]+dirX*d-dirZ*side,stH,RC[1]+dirZ*d+dirX*side);g.rotation.y=Math.atan2(-dirX,-dirZ)+Math.sin(s*1.2+i)*.6;pose(g,s*1.1+i*.7,3);var u=g.userData,w=Math.sin(s*2.4+i)*.5;u.aL.rotation.z=-2.3-w;u.aR.rotation.z=2.3+w});
     SNEG.position.set(RC[0],stH,RC[1]);face(SNEG,fy+Math.sin(s*.8)*.6);var su=SNEG.userData;su.aL.rotation.set(0,0,-.9-Math.sin(s*1.5)*.4);su.aR.rotation.set(0,0,.9+Math.sin(s*1.5)*.4);su.lL.rotation.set(0,0,0);su.lR.rotation.set(0,0,0);
     if(actK===5){[KID1,KID2].forEach(function(g,i){var sd=i?1.4:-1.4;g.position.set(RC[0]+dirX*1.6-dirZ*sd,stH,RC[1]+dirZ*1.6+dirX*sd);face(g,fy)})}
     var jd=actK===3?0:5.4;JUG.position.set(RC[0]+dirX*jd,stH,RC[1]+dirZ*jd);JUG.rotation.y=Math.atan2(-dirX,-dirZ);JUG.userData.aL.rotation.set(-1.2+Math.sin(s*6)*.3,0,-.2);JUG.userData.aR.rotation.set(-1.2-Math.sin(s*6)*.3,0,.2);
@@ -1513,8 +1516,8 @@ function mark(b,on){b.classList.toggle('on',on);b.setAttribute('aria-pressed',on
 
 $('freeBtn').onclick=function(){freeOnly=!freeOnly;paint();var n=freeLabel();$('freeKey').hidden=!freeOnly;toast(freeOnly?'Свободных мест: '+n+'. Они голубые, занятые — серые':'Места снова в цветах ценовых категорий',15000)};
 buildCrowd();renderEvents();setMode('mix');paint();loadLive();setInterval(loadLive,180000);
-// с самого начала: выступление со зрителями, свободные места голубые (занятые — серые с людьми), просьба 08.12
-setShow(true,true);freeOnly=true;$('freeKey').hidden=false;paint();freeLabel();
+// с самого начала: выступление, места в цветах цен, зрители на проданных (просьба 11.12; «Свободные» — кнопкой)
+setShow(true,true);paint();freeLabel();
 preset('over');cur.pos.copy(goal.pos).multiplyScalar(1.15);cur.look.copy(tgt);
 $('loading').style.display='none';
 try{if(!localStorage.getItem('lakhtaHint'))showHint()}catch(e){showHint()}
