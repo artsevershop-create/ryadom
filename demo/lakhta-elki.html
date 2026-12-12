@@ -394,6 +394,7 @@ svg.map text{font-family:var(--font-body);pointer-events:none}
 #spinTip{position:absolute;left:50%;top:64%;transform:translate(-50%,-50%);z-index:30;pointer-events:none;background:rgba(5,7,13,.55);color:#fff;font:500 13.5px/1.3 var(--font-display,system-ui),system-ui,sans-serif;padding:8px 16px;border-radius:20px;width:max-content;max-width:calc(100% - 40px);text-align:center;opacity:0;transition:opacity .5s}
 #spinTip.on{opacity:1}
 .cat:hover{background:#ffffff0d}.cat.on{background:#ffc21a1f;box-shadow:inset 3px 0 0 #FFC21A}
+@media (max-width:820px) and (orientation:portrait),(max-height:500px) and (orientation:landscape){#backAll{display:none!important}}   /* на телефоне есть «Вернуться к обзору» в нижней панели, а эта налезала на «Подбор» */
 </style>
 </head>
 <body>
@@ -1146,7 +1147,7 @@ function fitOver(){sph.th=Math.atan2(-dirZ,-dirX);sph.ph=cam.aspect<.9?.62:.95;t
   for(sph.r=34;sph.r<89;sph.r+=1){for(var k=0;k<3;k++){var e=ext(),h=sph.r*Math.tan(27.5*Math.PI/180);tgt.x+=(e[0]+e[1])/2*h*cam.aspect;tgt.z-=((e[2]+e[3])/2-.02)*h/Math.cos(sph.ph)}e=ext();if(e[0]>-.96&&e[1]<.96&&e[2]>-.66&&e[3]<.86)break}}
 var overAuto=false;   // обзор не трогали руками — при смене размера окна подгоняем под кадр
 function preset(n){seatSticky=false;curSec=null;awayV=n!=='over';overAuto=false;exitSeat(true);outside=n==="top"||n==="over";var look=new T.Vector3(RC[0],stH+1.2,RC[1]),pos;
-  if(n==='over'){overAuto=true;fitOver();if(cam.aspect>=.9){sph.th-=.08;sph.r*=.92}pos=camFromSph()   /* на компьютере чуть ближе и с поворотом — как на скрине пользователя */;look=tgt.clone()}
+  if(n==='over'){overAuto=true;fitOver();if(cam.aspect>=.9&&innerWidth>820&&innerHeight>500){sph.th-=.08;sph.r*=.92}pos=camFromSph()   /* на компьютере чуть ближе и с поворотом — как на скрине пользователя */;look=tgt.clone()}
   else if(n==='top'){tgt.set(3,0,0);sph.r=62;sph.th=Math.PI/2;sph.ph=.01;pos=camFromSph();look=tgt.clone()}
   else if(n==='parter'){var c=secCenter('Партер C',9);pos=new T.Vector3(c.x,1.7,c.z)}
   else if(n==='tribune'){var c=secCenter('Трибуна 202',8);pos=new T.Vector3(c.x,c.y+1.9,c.z)}
