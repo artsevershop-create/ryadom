@@ -75,6 +75,9 @@ button{cursor:pointer}
 #toolbar::-webkit-scrollbar{display:none}
 #toolbar .chip{flex:0 0 auto;pointer-events:auto;padding:6px 12px}
 #panelToggle{position:absolute;top:12px;right:12px;z-index:3}
+/* вид из кресла: чистый кадр, как у SeatMe — без переключателя режимов и схемы; на телефоне без ползунков */
+body.seatv #vm,body.seatv #mini{display:none!important}
+@media (max-width:860px){body.seatv #seatCtl{display:none!important}#seatBadge{max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis}}
 #exitSeat{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:3}
 #seatBadge{position:absolute;top:56px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--mute);background:rgba(18,17,25,.7);padding:4px 12px;border-radius:999px;white-space:nowrap;z-index:2}
 #legend{position:absolute;top:12px;left:12px;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mute);background:rgba(18,17,25,.7);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:10px;padding:7px 11px;max-width:calc(100% - 170px)}
@@ -839,10 +842,10 @@ var HALLS={
   look:[0,3,-9], sweet:[0,12],
   qtBase:'https://quicktickets.ru/salehard-yamalskaya-filarmoniya/',
   events:[
-   {title:'Рок-концерт',sub:'Большой концерт · 12+',date:'21 ноября, сб',time:'18:00',pal:['#6ec1e4','#4d86e8','#0b1626'],seed:21,mult:1,sold:.5,qt:'s796'},
-   {title:'Вечер шансона',sub:'Программа «Душевные песни» · 12+',date:'28 ноября, сб',time:'17:00',pal:['#ff4d8d','#f2c14e','#2b1055'],seed:28,mult:.95,sold:.4,qt:'s808'},
-   {title:'Праздничный концерт',sub:'Ко дню округа · 6+',date:'6 декабря, вс',time:'17:00',pal:['#7bd88f','#f2c14e','#10251a'],seed:36,mult:.75,sold:.3,qt:'s836'},
-   {title:'Хиты при свечах',sub:'Концертная программа · 6+',date:'11 декабря, пт',time:'19:00',pal:['#ff6a5c','#f2c14e','#2a0f1a'],seed:41,mult:.85,sold:.45,qt:'s837'}]
+   {title:'«СНЕГ»',sub:'Новогодний маскарад · 18+',date:'19 декабря, сб',time:'19:00',pal:['#6ec1e4','#4d86e8','#0b1626'],seed:21,mult:1,sold:.5,qt:'s838'},
+   {title:'Финал Арктической лиги КВН',sub:'Международный Союз КВН · 12+',date:'25 декабря, пт',time:'18:00',pal:['#ff4d8d','#f2c14e','#2b1055'],seed:28,mult:.95,sold:.4,qt:'s849'},
+   {title:'Старый Новый год',sub:'Концертная программа · 18+',date:'15 января, пт',time:'19:00',pal:['#7bd88f','#f2c14e','#10251a'],seed:36,mult:.85,sold:.3,qt:'s848'},
+   {title:'«Морозко»',sub:'Музыкальный спектакль · 6+',date:'27 января, ср',time:'18:30',pal:['#ff6a5c','#f2c14e','#2a0f1a'],seed:41,mult:.75,sold:.45,qt:'s846'}]
  }
 };
 
@@ -883,7 +886,7 @@ try{if(T.EffectComposer&&T.UnrealBloomPass&&T.RenderPass){composer=new T.EffectC
 var hall=new T.Group(); scene.add(hall);
 var baseMesh,backMesh,glowMesh,rimMesh,sidePan=[],stageLights=[],beams=[],catCol=[],catDim=[],catSold=[];
 var crowd=null,band=null,conductor=null,orch=null,colliders=[],paused=!!reduce,showCrowd=true,beatLevel=0,SOLDC=new T.Color(0x5e626b).convertSRGBToLinear(),SOLDD=new T.Color(0x5e626b).convertSRGBToLinear().multiplyScalar(.22);
-var SOLD=new T.Color(0x2c2c34).convertSRGBToLinear(), SEL=new T.Color(0x8dff7a).convertSRGBToLinear(), WHITE=new T.Color(0xffffff);
+var SOLD=new T.Color(0x2c2c34).convertSRGBToLinear(), VELVET=new T.Color(0x7a1f27).convertSRGBToLinear(), SEL=new T.Color(0x8dff7a).convertSRGBToLinear(), WHITE=new T.Color(0xffffff);
 var dust=null;
 
 scene.add(new T.HemisphereLight(0xffe7cf,0x3a2a24,.6));
@@ -1271,11 +1274,12 @@ function refreshColors(){
   var tmp=new T.Color();
   for(var i=0;i<seats.length;i++){
     var s=seats[i],c;
-    if(sold[i])c=((dimC(s))||(doorF>=0&&doorOf[i]!==doorF))?SOLDD:SOLDC;
+    if(cam.mode==='seat'&&sel.indexOf(i)<0)c=VELVET; /* вид из кресла: обивка как в зале, без цветов цен */
+    else if(sold[i])c=((dimC(s))||(doorF>=0&&doorOf[i]!==doorF))?SOLDD:SOLDC;
     else if(sel.indexOf(i)>=0)c=SEL;
     else c=((dimC(s))||(doorF>=0&&doorOf[i]!==doorF))?catDim[s.cat]:catCol[s.cat];
     tmp.copy(c);
-    if(!sold[i]&&c!==SEL&&HQ.mix<1){var k=Math.max(0,Math.min(1,HQ.mix*1.6-(s.z-3)/30*.6));tmp.copy(catDim[s.cat]).lerp(c,k)}
+    if(!sold[i]&&c!==SEL&&c!==VELVET&&HQ.mix<1){var k=Math.max(0,Math.min(1,HQ.mix*1.6-(s.z-3)/30*.6));tmp.copy(catDim[s.cat]).lerp(c,k)}
     if(i===hover)tmp.lerp(WHITE,.35);
     baseMesh.setColorAt(i,tmp);
   }
@@ -1310,7 +1314,9 @@ function viewFrom(i,keep){
 }
 function onMode(){
   var seat=cam.mode==='seat';
-  if(crowd){var nh=seat?cam.seatI:-1; if(nh!==crowd.hide){crowd.hide=nh; syncCrowd(); refreshColors()}}
+  var rc=seat!==document.body.classList.contains('seatv'); document.body.classList.toggle('seatv',seat);
+  if(crowd){var nh=seat?cam.seatI:-1; if(nh!==crowd.hide){crowd.hide=nh; syncCrowd(); rc=true}}
+  if(rc)refreshColors();
   $('#exitSeat').hidden=!seat; $('#seatBadge').hidden=!seat; $('#seatCtl').hidden=!seat; updateSecBar(); if(seat)activePreset=''; markViews();
   if(seat){var s=seats[cam.seatI]; $('#seatBadge').textContent='Вид из кресла: '+seatLabel(s)+' · тяните, чтобы осмотреться'}
 }
@@ -2156,7 +2162,8 @@ function applyCfg(c){
   var H0=HALLS.concert;
   if(c.events){
     var t=new Date(Date.now()+5*3600e3).toISOString().slice(0,10), list=c.events.filter(function(e){return c.preview||e.date>=t});
-    H0.events.length=0; list.forEach(function(e){H0.events.push({title:e.title,sub:e.sub||'',date:isoLabel(e.date),time:e.time,pal:e.pal,seed:e.seed||1,mult:e.mult||1,sold:e.sold==null?.35:e.sold,url:e.url||'',qt:''})});
+    if(list.length){H0.events.length=0; evIdx=0;} /* все даты из кабинета прошли — остаётся встроенная афиша */
+    if(list.length)list.forEach(function(e){H0.events.push({title:e.title,sub:e.sub||'',date:isoLabel(e.date),time:e.time,pal:e.pal,seed:e.seed||1,mult:e.mult||1,sold:e.sold==null?.35:e.sold,url:e.url||'',qt:''})});
   }
   if(c.cats)c.cats.forEach(function(k,i){if(H0.cats[i]){H0.cats[i].name=k.name;H0.cats[i].price=k.price}});
   if(c.ads)H0.ads=c.ads.map(function(a){return [a.t1,a.t2,a.bg,a.fg]});
