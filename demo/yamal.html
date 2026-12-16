@@ -199,7 +199,7 @@ svg.map text{font-family:var(--font-body);pointer-events:none}
   </div>
   <div id="seatCtl" class="glass"><div id="seatName"></div>
    <label>Высота глаз <input type="range" id="eyeR" min="-30" max="60" value="0"></label><label>Угол обзора <input type="range" id="fovR" min="30" max="80" value="60"></label>
-   <div><button class="btn" id="exitSeat" style="margin-top:6px">Вернуться к обзору</button></div></div>
+   <div><button class="btn" id="exitSeat" style="margin-top:6px">✕ Выйти из кресла</button><div class="exHint" style="font-size:11px;opacity:.7;margin-top:4px"><span class="exPc">или двойной клик · колесо назад · Esc</span><span class="exTouch">или коснитесь дважды · сведите пальцы</span></div><style>.exTouch{display:none}@media (hover:none){.exPc{display:none}.exTouch{display:inline}}</style></div></div>
   <div id="tourBar" class="glass"><span id="tourName"></span><button class="btn" id="tourNext">Дальше</button><button class="btn" id="tourX">Стоп</button></div>
   <div id="toast" class="glass"></div>
   <div id="fxBar"><button id="pickBtn" class="pick">★ Подобрать места</button><button id="showBtn">🎭 Выступление</button><button id="fxBtn">✨ Спецэффекты</button><button id="crowdBtn2" class="on">👥 Зрители</button></div>
@@ -613,14 +613,25 @@ function preset(n){overAuto=false;exitSeat(true);outside=n==='top'||n==='over';v
 var drag=null,pts=new Map();
 cv.addEventListener('pointerdown',function(e){overAuto=false;cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});drag={b:e.button,moved:0,pinch:0};stopTour()});
 cv.addEventListener('pointermove',function(e){var p=pts.get(e.pointerId);hover(e);if(!p||!drag)return;var dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;drag.moved+=Math.abs(dx)+Math.abs(dy);
-  if(pts.size===2){var a=[];pts.forEach(function(v){a.push(v)});var d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(drag.pinch&&!seatView){sph.r=Math.max(3,Math.min(100,sph.r*drag.pinch/d));if(!outside&&drag.pinch>d&&sph.r*Math.cos(sph.ph)>RH+2)outside=true}drag.pinch=d;if(!seatView)pan(dx/2,dy/2);goal=null;return}
+  if(pts.size===2){var a=[];pts.forEach(function(v){a.push(v)});var d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(drag.pinch)zoomAt(drag.pinch/d,{clientX:(a[0].x+a[1].x)/2,clientY:(a[0].y+a[1].y)/2});drag.pinch=d;if(!seatView)pan(dx/2,dy/2);goal=null;return}
   if(seatView){seatView.yaw-=dx*.004;seatView.pitch=Math.max(-.9,Math.min(.7,seatView.pitch-dy*.004));return}
   goal=null;if(drag.b===2||e.shiftKey)pan(dx,dy);else{sph.th+=dx*.006;sph.ph=Math.max(.01,Math.min(outside?1.0:1.5,sph.ph-dy*.005))}});
-cv.addEventListener('pointerup',function(e){pts.delete(e.pointerId);if(drag&&drag.moved<6&&pts.size===0)pick(e);if(pts.size===0)drag=null});
+var tap2={t:0,x:0,y:0},tapDbl=0;   // tapDbl: двойное касание уже обработано — следующий dblclick браузера пропустить
+cv.addEventListener('pointerup',function(e){if(e.pointerType==='touch'&&drag&&drag.moved<12&&pts.size===1){var now=performance.now();
+    if(now-tap2.t<380&&Math.hypot(e.clientX-tap2.x,e.clientY-tap2.y)<30){tap2.t=0;tapDbl=now;pts.delete(e.pointerId);drag=null;if(seatView)leaveSeat();else{var h=lastPick.i>=0&&now-lastPick.t<900?lastPick.i:hit(e);if(h!=null){if(sel.indexOf(h)<0&&isFree(h))toggleSel(h);fromSeat(h)}}return}
+    tap2={t:now,x:e.clientX,y:e.clientY}}
+  pts.delete(e.pointerId);if(drag&&drag.moved<12&&pts.size===0)pick(e);if(pts.size===0)drag=null});
 cv.addEventListener('pointercancel',function(e){pts.delete(e.pointerId);if(pts.size===0)drag=null});
-cv.addEventListener('dblclick',function(e){var h=performance.now()-lastPick.t<900&&lastPick.i>=0?lastPick.i:hit(e);if(h!=null)fromSeat(h)});
+cv.addEventListener('dblclick',function(e){if(performance.now()-tapDbl<600)return;if(seatView){leaveSeat();return}var h=performance.now()-lastPick.t<900&&lastPick.i>=0?lastPick.i:hit(e);if(h!=null)fromSeat(h)});
 cv.addEventListener('contextmenu',function(e){e.preventDefault()});
-cv.addEventListener('wheel',function(e){e.preventDefault();zoom(1+e.deltaY*.001)},{passive:false});
+cv.addEventListener('wheel',function(e){e.preventDefault();zoomAt(Math.max(.7,Math.min(1.4,1+e.deltaY*.0015)),e)},{passive:false});
+// точка под курсором: кресло, иначе горизонтальная плоскость на высоте цели
+function aimPoint(e){var r=cv.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mv,cam);
+  var h=P.length?ray.intersectObject(hitM,false)[0]:null;if(h)return h.point.clone();var p=new T.Vector3(),pl=new T.Plane(new T.Vector3(0,1,0),-Math.max(0,tgt.y));return ray.ray.intersectPlane(pl,p)?p:null}
+function zoomAt(k,e){if(seatView){if(k>1&&cam.fov>=79){leaveSeat();return}zoom(k);return}
+  if(goal){var off=cur.pos.clone().sub(cur.look);tgt.copy(cur.look);sph.r=off.length();sph.ph=Math.acos(Math.max(-1,Math.min(1,off.y/sph.r)));sph.th=Math.atan2(off.z,off.x);goal=null}
+  var p=aimPoint(e),r0=sph.r;zoom(k);var kk=sph.r/r0;if(!p||kk===1)return;
+  tgt.sub(p).multiplyScalar(kk).add(p);tgt.x=Math.max(-HW,Math.min(HW,tgt.x));tgt.z=Math.max(-9,Math.min(ZB,tgt.z));tgt.y=Math.max(0,Math.min(RH-1,tgt.y))}
 function zoom(k){overAuto=false;if(seatView){cam.fov=Math.max(30,Math.min(80,cam.fov*k));cam.updateProjectionMatrix();$('fovR').value=cam.fov;return}goal=null;sph.r=Math.max(3,Math.min(100,sph.r*k));if(k>1&&!outside&&sph.r*Math.cos(sph.ph)>RH+2)outside=true}
 function pan(dx,dy){var s=sph.r*.0015,fw=new T.Vector3(Math.cos(sph.th),0,Math.sin(sph.th)),rt=new T.Vector3(-fw.z,0,fw.x);tgt.addScaledVector(rt,dx*s).addScaledVector(fw,dy*s);tgt.x=Math.max(-12,Math.min(12,tgt.x));tgt.z=Math.max(-9,Math.min(31,tgt.z))}
 
@@ -632,7 +643,7 @@ function oneRow(q){return /^Ложа \d/.test(q.s)}
 function label(q){return q.s+(oneRow(q)?'':' · '+rowWord(q)+' '+q.r)+' · место '+q.p}
 function status(i){return sold[i]?'не продаётся':fmt(P[i].pr)}
 var galK=0,galT=0;function underGal(i){var q=P[i];return !!q&&underDeck(q)}
-function showTip(i,e){if(underGal(i))galT=1;else if(!sel.some(underGal))galT=0;var q=P[i],r=view.getBoundingClientRect();tip.innerHTML='<b>'+label(q)+'</b><br>'+status(i)+' · вход '+doorOf[i].n+(isFree(i)?'<br><span style="color:#8dffb9">'+(sel.indexOf(i)>=0?'Выбрано · клик, чтобы снять':mode!=='map'&&farPick(i)?'Клик, чтобы подлететь':'Клик, чтобы выбрать')+'</span>':'');tip.style.left=Math.min(e.clientX-r.left+14,r.width-230)+'px';tip.style.top=(e.clientY-r.top+14)+'px';tip.style.display='block'}
+function showTip(i,e){if(underGal(i))galT=1;else if(!sel.some(underGal))galT=0;var q=P[i],r=view.getBoundingClientRect();tip.innerHTML='<b>'+label(q)+'</b><br>'+status(i)+' · вход '+doorOf[i].n+(isFree(i)?'<br><span style="color:#8dffb9">'+(sel.indexOf(i)>=0?'Выбрано · клик, чтобы снять':'Клик, чтобы выбрать')+'</span>':'');tip.style.left=Math.min(e.clientX-r.left+14,r.width-230)+'px';tip.style.top=(e.clientY-r.top+14)+'px';tip.style.display='block'}
 var hovE=null,hovQ=false;function hover(e){if(seatView||drag){tip.style.display='none';return}hovE={clientX:e.clientX,clientY:e.clientY};if(hovQ)return;hovQ=true;requestAnimationFrame(function(){hovQ=false;if(hovE&&!drag)hover2(hovE)})}
 function hover2(e){var h=hit(e);if(h==null){tip.style.display='none';galT=sel.some(underGal)?1:0;return}showTip(h,e)}
 var NEAR=14,lastPick={i:-1,t:0};
@@ -642,7 +653,7 @@ function nearGoal(q,k,h){var v=new T.Vector3(q.x-RC[0],0,q.z-RC[1]),d=v.length()
 
 function flyNear(i){var q=P[i];stopTour();overAuto=false;outside=false;goal=nearGoal(q,q.y<.3?4.8:5.2,underDeck(q)?1.6:isPar(q.s)?4.2:2.4);[].forEach.call(document.querySelectorAll('#dock [data-p]'),function(b){b.classList.remove('on')});toast('Подлетаем ближе: теперь нажмите на нужное место')}
 function showMySeats(){if($('panel').classList.contains('hide')){$('panel').classList.remove('hide');resize()}setTimeout(function(){var h=$('mySeats').previousElementSibling,sc=$('scroll');if(sc.scrollHeight>sc.clientHeight+4)sc.scrollTo({top:Math.max(0,h.offsetTop-sc.offsetTop-8),behavior:'smooth'})},80)}
-function pick(e){if(seatView)return;var h=hit(e);if(h!=null){lastPick={i:h,t:performance.now()};if(farPick(h))flyNear(h);else{var n=sel.length;toggleSel(h);if(sel.length>n)showMySeats()}}}
+function pick(e){if(seatView)return;var h=hit(e);if(h!=null){lastPick={i:h,t:performance.now()};var far=farPick(h),n=sel.length;if(far&&sel.indexOf(h)>=0){flyNear(h);return}toggleSel(h);if(sel.length>n){showMySeats();if(far){flyNear(h);toast('Место выбрано, подлетаем ближе')}}}}
 var holdEnd=0;
 function toggleSel(i){var k=sel.indexOf(i);if(k>=0){sel.splice(k,1)}else{if(!isFree(i)){toast('Это место сейчас не продаётся');return}if(sel.length>=8){toast('Не больше 8 мест в заказе');return}sel.push(i);if(!holdEnd)holdEnd=Date.now()+600000}
   galT=sel.some(underGal)?1:0;if(!sel.length)holdEnd=0;last=sel.length?sel[sel.length-1]:-1;showRoute(last);paint()}
@@ -660,7 +671,9 @@ function fromSeat(i){var q=P[i];stopTour();overAuto=false;var eye=new T.Vector3(
   $('seatName').textContent=label(q)+' · '+status(i)+' · вход '+doorOf[i].n;$('seatCtl').style.display='block';
   if(mobile)view.scrollIntoView({behavior:'smooth'})}
 function exitSeat(silent){if(!seatView)return;seatView=null;$('seatCtl').style.display='none';cam.fov=55;cam.updateProjectionMatrix();if(!silent)preset('over')}
-$('exitSeat').onclick=function(){exitSeat()};
+function leaveSeat(){if(!seatView)return;var i=seatView.i,q=P[i];exitSeat(true);outside=false;goal=nearGoal(q,q.y<.3?4.8:5.2,underDeck(q)?1.6:isPar(q.s)?4.2:2.4)}
+$('exitSeat').onclick=function(){leaveSeat()};
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&seatView)leaveSeat()});
 $('eyeR').oninput=function(){eyeOff=this.value/100;if(seatView){var q=P[seatView.i];seatView.eye.y=SEATY(q)+.72+eyeOff}};
 $('fovR').oninput=function(){if(seatView){cam.fov=+this.value;cam.updateProjectionMatrix()}};
 $('seatBtn').onclick=function(){var i=last>=0?last:bestSeats(1)[0];if(i!=null)fromSeat(i)};
