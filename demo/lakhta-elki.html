@@ -450,7 +450,7 @@ svg.map text{font-family:var(--font-body);pointer-events:none}
    <button data-p="stage">Со сцены</button><button data-p="top">Сверху</button>
   </div>
   <div id="mbar" class="glass" role="status"><span id="mbarT"></span><button class="btn pri" id="mbarBtn">Купить</button></div>
-<div id="promo" hidden>🎁 <b>Третий билет в подарок</b> на шоу 26 и 27 декабря! Промокод <span>ТРОЕ</span></div>
+<div id="promo" hidden>🎁 <b>Третий билет в подарок!</b> Промокод <span>ТРОЕ</span></div>
   <div id="tip"></div>
   <div id="hint"><div class="box"><h2>Как пользоваться</h2><div class="note">Это живая 3D-модель Лахта Холла в конфигурации «Ёлки 2026»: её можно крутить, приближать и садиться в любое кресло.</div>
    <div class="hg"><div><b>Вид из кресла</b><span>Двойной клик по месту: сцена глазами зрителя</span></div><div><b>Вращать</b><span>Зажмите левую кнопку мыши и тяните или нажимайте ↺ ↻ справа</span></div><div><b>Сдвинуть влево-вправо</b><span>Правая кнопка мыши (или Shift + левая) и тяните; на телефоне — двумя пальцами</span></div>
@@ -1437,7 +1437,7 @@ function buyForm(){var ids=liveTickets(),sum=sel.reduce(function(s,i){return s+P
     .catch(function(err){b.disabled=false;b.textContent='Перейти к оплате';$('buyErr').innerHTML=err.message+'. <a href="'+EVENT_URL+'" target="_blank" rel="noopener">Купить на Яндекс Афише</a>';loadLive()})}}
 if(EMBED){$('payBtn').textContent='Купить билеты';$('payBtn').onclick=function(){if(liveTickets()){buyForm();return}var url=widgetUrl(),e=EVENTS[ev];openModal('<h2>Ваши места</h2><div class="note">'+e.d+' · '+e.t+'. '+(url?'После нажатия «Перейти к оплате» откроется страница билетной системы. Выбранные места уже будут в заказе — нажмите там «Далее», чтобы оплатить.':'Запомните их: в билетной системе эти места нужно будет выбрать ещё раз.')+'</div><div style="margin:12px 0">'+sel.map(function(i){var q=P[i];return '<div class="my"><span>'+label(q)+'<small>вход '+doorOf[i].n+'</small></span><b>'+fmt(q.pr)+'</b></div>'}).join('')+'</div><div class="row2" style="justify-content:space-between"><button class="btn" id="mBack">Назад</button><a class="btn pri" id="mGo" href="'+(url||EVENT_URL)+'" target="_blank" rel="noopener">'+(url?'Перейти к оплате':'Открыть Яндекс Афишу')+'</a></div>'+(url?'<div class="note" style="margin-top:10px">Если места не отметились или их уже заняли, выберите их на странице оплаты или <a href="'+SHOW_URL+'" target="_blank" rel="noopener" style="color:#f0b94a">купите билеты на сайте шоу</a>.</div>':''));$('mBack').onclick=function(){$('modal').style.display='none'}}}
 /* промокод ТРОЕ на 26 и 27.12: плашка встаёт в ряд верхних кнопок (ПК) или строкой под режимами, сдвигая схему (телефон); 27.12 в 15:00 МСК пропадает */
-(function(){var pr=$('promo');if(Date.now()>=Date.parse('2026-12-27T15:00:00+03:00'))return;pr.hidden=false;
+(function(){var pr=$('promo');pr.hidden=false;
 function R(id){var e=$(id);if(!e||e.offsetParent===null)return null;var r=e.getBoundingClientRect();return r.width?r:null}
 function fit(){var v=$('view').getBoundingClientRect(),vm=R('vm'),ab=R('aboutShow'),fsb=R('fs'),tl=R('tools'),mi=$('mini');if(!vm)return;var L,T,W,H,row=false;
 if(ab&&fsb&&fsb.left-ab.right>=330){L=ab.right+8;W=fsb.left-8-L;T=vm.top;H=vm.height;row=true}else{L=vm.left;W=(tl?tl.left:v.right)-6-L;T=vm.bottom+4;H=Math.round(vm.height*.8)}
